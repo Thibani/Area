@@ -12,9 +12,18 @@ jobs:
       run:
         working-directory: server
     services:
-      mongo:
-        image: mongo:8
-        ports: ["27017:27017"]
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: area
+          POSTGRES_PASSWORD: area
+          POSTGRES_DB: area_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U area -d area_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +36,7 @@ jobs:
       - run: npm test
       - run: npm run test:e2e
         env:
-          MONGO_URI: mongodb://localhost:27017/area-test
+          DATABASE_URL: postgres://area:area@localhost:5432/area_test
       - run: npm run build
 
   web:

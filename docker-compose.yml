@@ -1,28 +1,29 @@
 services:
-  mongo:
-    image: mongo:8
-    # Single-node replica set: needed for transactions (ENG-RETRY, AI-REVIEW)
-    command: ["--replSet", "rs0", "--bind_ip_all"]
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # No published port: only reachable from the Compose network
     volumes:
-      - mongo-data:/data/db
+      - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}).ok }"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
-      timeout: 10s
+      timeout: 5s
       retries: 20
-      start_period: 5s
 
   server:
     build: ./server
     env_file: .env
     environment:
-      MONGO_URI: mongodb://mongo:27017/area?replicaSet=rs0
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
       - "8080:8080"
     depends_on:
-      mongo:
+      db:
         condition: service_healthy
-
   client_mobile:
     build: ./mobile
     volumes:
@@ -41,5 +42,5 @@ services:
         condition: service_completed_successfully
 
 volumes:
-  mongo-data:
+  db-data:
   apk:
