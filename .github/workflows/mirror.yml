@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+# Least privilege for GITHUB_TOKEN: jobs only read the repo (the mirror pushes with its own SSH key)
+permissions:
+  contents: read
+
 jobs:
   mirror:
     # Mirror only from the GitHub repo, never from the Epitech copy itself
