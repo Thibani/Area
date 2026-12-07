@@ -4,7 +4,7 @@ Automation platform (IFTTT / Zapier style): an application server, a web client 
 
 | Part | Stack | Folder |
 |------|-------|--------|
-| Server | NestJS (TypeScript), MongoDB (Mongoose) | `server/` |
+| Server | NestJS (TypeScript), PostgreSQL (TypeORM) | `server/` |
 | Web client | Vue 3 + Tailwind CSS | `web/` |
 | Mobile client | Flutter (Android) | `mobile/` |
 
@@ -23,12 +23,12 @@ docker compose up --build
 | Web client | http://localhost:8081 |
 | Android APK | http://localhost:8081/client.apk |
 
-MongoDB runs as a single-node replica set (`rs0`) so that multi-document transactions are available.
+PostgreSQL is only reachable from the Compose network (no published port). Credentials come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Why PostgreSQL: [ADR-002](docs/adr/0002-postgresql.md).
 
 ## Develop
 
 ```sh
-docker compose up -d mongo
+docker compose up -d db   # then expose 5432 locally if needed, see docker-compose.yml
 cd server && npm ci && npm run start:dev   # :8080
 cd web && npm ci && npm run dev             # :5173
 cd mobile && flutter pub get && flutter run

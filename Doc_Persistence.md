@@ -1,5 +1,7 @@
 # Area - Persistence Technology Selection
 
+> **Revision (2026-12-07):** the team replaced MongoDB with **PostgreSQL + TypeORM** to have relational integrity enforced by the database (foreign keys, cascades, unique constraints) instead of by server code. See [ADR-0002](docs/adr/0002-postgresql.md). The comparison below is kept as the original Plan decision ([ADR-0001](docs/adr/0001-mongodb.md)).
+
 ## 1. Context and needs
 
 For our project, we chose to use MongoDB as the database, accessed from the NestJS server through Mongoose. This document compares the needs of the project, the alternatives we compared, the evidence we produced and the trade offs we accepted.

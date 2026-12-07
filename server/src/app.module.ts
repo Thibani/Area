@@ -1,15 +1,20 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot(
-      process.env.MONGO_URI ?? 'mongodb://localhost:27017/area?replicaSet=rs0',
-    ),
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      url:
+        process.env.DATABASE_URL ?? 'postgres://area:area@localhost:5432/area',
+      autoLoadEntities: true,
+      // Schema changes go through migrations, never auto-sync (data loss risk)
+      synchronize: false,
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],

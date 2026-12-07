@@ -2,7 +2,7 @@
 
 ## 1. Context and needs
 
-For our project, we chose to use NestJS with Typescript for the application server and MongoDB for the database. This document compares the needs of the project, the alternatives we compared, the evidence we produced and the trade offs we accepted.
+For our project, we chose to use NestJS with Typescript for the application server and PostgreSQL for the database (MongoDB at Plan, replaced: see [ADR-0002](docs/adr/0002-postgresql.md)). This document compares the needs of the project, the alternatives we compared, the evidence we produced and the trade offs we accepted.
 
 The server holds all the business logic of the application. The web client (Vue) and the mobile client (Flutter) only display the data and send the actions of the user.
 
