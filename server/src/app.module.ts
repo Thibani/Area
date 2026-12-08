@@ -3,17 +3,17 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { databaseOptions } from './database/database.options';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
-      type: 'postgres',
-      url:
-        process.env.DATABASE_URL ?? 'postgres://area:area@localhost:5432/area',
+      ...databaseOptions(),
       autoLoadEntities: true,
-      // Schema changes go through migrations, never auto-sync (data loss risk)
-      synchronize: false,
+      // Pending migrations are applied at startup: a clean `docker compose up`
+      // creates the schema with no manual step
+      migrationsRun: true,
     }),
   ],
   controllers: [AppController],
