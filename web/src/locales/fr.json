@@ -1,0 +1,36 @@
+{
+  "app": { "name": "AREA", "skip": "Aller au contenu", "nav": "Navigation principale", "language": "Langue" },
+  "nav": { "home": "Accueil", "dashboard": "Mes AREA", "login": "Connexion", "register": "Inscription", "logout": "Déconnexion" },
+  "home": {
+    "title": "Automatisez vos services",
+    "lede": "Connectez vos comptes et créez des AREA : quand une action se produit, les réactions s'exécutent automatiquement.",
+    "cta": "Créer un compte"
+  },
+  "auth": {
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "or": "ou",
+    "google": "Continuer avec Google",
+    "loginTitle": "Connexion",
+    "loginSubmit": "Se connecter",
+    "noAccount": "Pas encore de compte ?",
+    "registerTitle": "Créer un compte",
+    "registerSubmit": "S'inscrire",
+    "hasAccount": "Déjà un compte ?",
+    "registered": "Compte créé. Vérifiez votre boîte mail et cliquez sur le lien de confirmation avant de vous connecter.",
+    "confirmTitle": "Confirmation de l'e-mail",
+    "confirming": "Confirmation de votre e-mail…",
+    "confirmed": "Votre e-mail est confirmé. Vous pouvez maintenant vous connecter.",
+    "confirmFailed": "Ce lien de confirmation est invalide ou a expiré."
+  },
+  "dashboard": { "title": "Mes AREA", "empty": "Vous n'avez encore aucune AREA." },
+  "notFound": { "title": "Page introuvable", "back": "Retour à l'accueil" },
+  "errors": {
+    "400": "Vérifiez les champs du formulaire.",
+    "401": "E-mail ou mot de passe incorrect, ou e-mail pas encore confirmé.",
+    "409": "Un compte existe déjà avec cet e-mail.",
+    "network": "Impossible de joindre le serveur. Réessayez plus tard.",
+    "unknown": "Une erreur est survenue. Réessayez."
+  }
+}

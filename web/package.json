@@ -17,6 +17,7 @@
   "dependencies": {
     "pinia": "^3.0.4",
     "vue": "^3.5.32",
+    "vue-i18n": "^11.4.27",
     "vue-router": "^5.0.4"
   },
   "devDependencies": {
@@ -32,6 +33,7 @@
     "eslint": "^10.2.1",
     "eslint-plugin-oxlint": "~1.60.0",
     "eslint-plugin-vue": "~10.8.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
     "jiti": "^2.6.1",
     "jsdom": "^29.0.2",
     "npm-run-all2": "^8.0.4",
@@ -44,7 +46,7 @@
     "vue-tsc": "^3.2.6"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^22.22.2 || >=24.15.0"
   },
   "overrides": {
     "glob": "^14.0.8",
