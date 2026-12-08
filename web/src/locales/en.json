@@ -1,0 +1,36 @@
+{
+  "app": { "name": "AREA", "skip": "Skip to content", "nav": "Main navigation", "language": "Language" },
+  "nav": { "home": "Home", "dashboard": "My AREAs", "login": "Log in", "register": "Sign up", "logout": "Log out" },
+  "home": {
+    "title": "Automate your services",
+    "lede": "Connect your accounts and create AREAs: when an action happens, reactions run automatically.",
+    "cta": "Create an account"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "or": "or",
+    "google": "Continue with Google",
+    "loginTitle": "Log in",
+    "loginSubmit": "Log in",
+    "noAccount": "No account yet?",
+    "registerTitle": "Create an account",
+    "registerSubmit": "Sign up",
+    "hasAccount": "Already have an account?",
+    "registered": "Account created. Check your inbox and click the confirmation link before logging in.",
+    "confirmTitle": "Email confirmation",
+    "confirming": "Confirming your email…",
+    "confirmed": "Your email is confirmed. You can now log in.",
+    "confirmFailed": "This confirmation link is invalid or has expired."
+  },
+  "dashboard": { "title": "My AREAs", "empty": "You have no AREA yet." },
+  "notFound": { "title": "Page not found", "back": "Back to home" },
+  "errors": {
+    "400": "Please check the form fields.",
+    "401": "Wrong email or password, or email not confirmed yet.",
+    "409": "An account already exists with this email.",
+    "network": "Cannot reach the server. Try again later.",
+    "unknown": "Something went wrong. Try again."
+  }
+}
