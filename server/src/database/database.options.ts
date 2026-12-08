@@ -32,5 +32,9 @@ export function databaseOptions(): DataSourceOptions {
     synchronize: false,
     migrations: [join(__dirname, 'migrations', `*.${ext}`)],
     migrationsTableName: 'migrations',
+    // UUIDs come from gen_random_uuid(), built into PostgreSQL 13+: no extension
+    // to install, so the app never needs the right to create extensions
+    uuidExtension: 'pgcrypto',
+    installExtensions: false,
   };
 }

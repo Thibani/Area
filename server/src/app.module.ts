@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { databaseOptions } from './database/database.options';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { databaseOptions } from './database/database.options';
       // creates the schema with no manual step
       migrationsRun: true,
     }),
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
