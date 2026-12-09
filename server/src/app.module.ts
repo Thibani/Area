@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { RegistryModule } from './registry/registry.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { AppService } from './app.service';
       // Schema changes go through migrations, never auto-sync (data loss risk)
       synchronize: false,
     }),
+    RegistryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,0 +1,58 @@
+/** Value types a parameter or a published key can hold. */
+export type ValueType = 'string' | 'number' | 'boolean';
+export type Value = string | number | boolean;
+export type Params = Record<string, Value>;
+/** Values a node publishes, readable by later nodes through key paths. */
+export type Output = Record<string, Value>;
+
+export interface ParamSpec {
+  name: string;
+  type: ValueType;
+  description: string;
+  required: boolean;
+}
+
+export interface KeySpec {
+  name: string;
+  type: ValueType;
+  description: string;
+}
+
+/** What a node receives when it runs. */
+export interface NodeContext {
+  userId: string;
+  /** OAuth access token of the user for this service (#18); absent for services without auth */
+  accessToken?: string;
+}
+
+interface NodeDef {
+  /** Stable identifier, unique inside its service: lowercase letters, digits, underscores */
+  id: string;
+  name: string;
+  description: string;
+  params: ParamSpec[];
+  /** Keys this node publishes: save-time validation of key paths checks against them (#16) */
+  publishes: KeySpec[];
+  /** Extra checks beyond the param types (e.g. a cron range); returns error messages */
+  validate?(params: Params): string[];
+}
+
+/** Trigger: `execute` returns the new occurrences since the last check (polling, #24). */
+export interface ActionDef extends NodeDef {
+  execute(params: Params, ctx: NodeContext): Promise<Output[]>;
+}
+
+/** Effect: `execute` performs it and returns its published values. */
+export interface ReactionDef extends NodeDef {
+  execute(params: Params, ctx: NodeContext): Promise<Output>;
+}
+
+export interface ServiceDef {
+  id: string;
+  name: string;
+  description: string;
+  /** 'oauth2': the user must subscribe (connect an account) before using the service */
+  auth: 'none' | 'oauth2';
+  actions: ActionDef[];
+  reactions: ReactionDef[];
+}
