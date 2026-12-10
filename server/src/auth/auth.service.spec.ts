@@ -16,7 +16,9 @@ describe('AuthService', () => {
     findById: jest.fn(),
     confirmEmail: jest.fn(),
   };
+
   const mail = { sendConfirmation: jest.fn() };
+
   const config = {
     get: (key: string) =>
       ({ JWT_EMAIL_SECRET: 'email-secret', WEB_URL: 'http://web' })[key],

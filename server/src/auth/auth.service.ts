@@ -28,6 +28,7 @@ export class AuthService {
       { sub: user.id },
       { secret: this.config.get('JWT_EMAIL_SECRET'), expiresIn: '24h' },
     );
+
     const link = `${this.config.get('WEB_URL')}/confirm-email?token=${token}`;
     await this.mail.sendConfirmation(user.email, link);
 
@@ -47,21 +48,27 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.users.verifyCredentials(dto.email, dto.password);
+
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+
     if (!user.emailConfirmedAt) {
       throw new UnauthorizedException('Email not confirmed');
     }
+
     const accessToken = await this.jwt.signAsync({ sub: user.id });
+
     return { accessToken };
   }
 
   async me(userId: string) {
     const user = await this.users.findById(userId);
+
     if (!user) {
       throw new UnauthorizedException();
     }
+
     return { id: user.id, email: user.email };
   }
 }
