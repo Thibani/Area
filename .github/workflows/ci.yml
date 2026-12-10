@@ -41,6 +41,9 @@ jobs:
       - run: npm run test:e2e
         env:
           DATABASE_URL: postgres://area:area@localhost:5432/area_test
+          JWT_SECRET: ci-access-secret
+          JWT_EMAIL_SECRET: ci-email-secret
+          WEB_URL: http://localhost:8081
       - run: npm run build
 
   web:

@@ -8,7 +8,7 @@ export class AppController {
 
   @Public()
   @Get()
-  check(): string {
+  getHello(): string {
     return this.appService.getHello();
   }
 }
