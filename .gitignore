@@ -20,6 +20,9 @@ lerna-debug.log*
 .env.production
 .env.local
 
+# Local Docker Compose overrides (see docker-compose.override.example.yml)
+docker-compose.override.yml
+
 # temp directory
 .temp
 .tmp

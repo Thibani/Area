@@ -1,0 +1,8 @@
+# Local development only. Copy to docker-compose.override.yml (git-ignored),
+# which Docker Compose loads automatically on top of docker-compose.yml.
+# Publishes PostgreSQL on this machine only (127.0.0.1), so the server and the
+# TypeORM CLI (npm run migration:*) can reach it from outside the containers.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
