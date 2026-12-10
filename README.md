@@ -28,11 +28,26 @@ PostgreSQL is only reachable from the Compose network (no published port). Crede
 ## Develop
 
 ```sh
-docker compose up -d db   # then expose 5432 locally if needed, see docker-compose.yml
+cp docker-compose.override.example.yml docker-compose.override.yml   # publishes PostgreSQL on 127.0.0.1:5432
+docker compose up -d db
 cd server && npm ci && npm run start:dev   # :8080
 cd web && npm ci && npm run dev             # :5173
 cd mobile && flutter pub get && flutter run
 ```
+
+### Database migrations
+
+The schema only changes through TypeORM migrations (`synchronize` is off). The server applies pending migrations at startup, so `docker compose up` on a clean machine creates the schema with no manual step.
+
+```sh
+cd server
+npm run migration:generate -- src/database/migrations/CreateUsers   # diff entities vs. database
+npm run migration:run      # apply pending migrations
+npm run migration:revert   # undo the last one
+npm run migration:show     # list applied / pending
+```
+
+The CLI reads `server/src/database/data-source.ts`, which loads the root `.env`; it needs the database published locally (see above).
 
 ## CI / mirroring
 
