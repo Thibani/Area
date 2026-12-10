@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { RegistryModule } from './registry/registry.module';
 import { databaseOptions } from './database/database.options';
 import { UsersModule } from './users/users.module';
 
@@ -18,6 +19,7 @@ import { UsersModule } from './users/users.module';
       // creates the schema with no manual step
       migrationsRun: true,
     }),
+    RegistryModule,
     UsersModule,
     AuthModule,
   ],
