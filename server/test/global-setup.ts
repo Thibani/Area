@@ -26,6 +26,7 @@ export default async function globalSetup(): Promise<void> {
       `Cannot reach PostgreSQL at ${url.hostname}:${url.port || 5432} ` +
         `(${connectionErrorReason(error)}). Is it running? ` +
         '(docker compose up -d db, and the port/credentials in the root .env)',
+      { cause: error },
     );
   }
   try {
