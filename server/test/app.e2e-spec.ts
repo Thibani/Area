@@ -23,6 +23,19 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('/about.json (GET)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/about.json')
+      .expect(200);
+    const body = res.body as {
+      version: number;
+      server: { current_time: unknown; services: unknown[] };
+    };
+    expect(body.version).toBe(1);
+    expect(typeof body.server.current_time).toBe('number');
+    expect(body.server.services).toEqual([]);
+  });
+
   afterEach(async () => {
     await app.close();
   });
