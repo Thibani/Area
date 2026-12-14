@@ -29,11 +29,18 @@ describe('AppController (e2e)', () => {
       .expect(200);
     const body = res.body as {
       version: number;
-      server: { current_time: unknown; services: unknown[] };
+      server: {
+        current_time: unknown;
+        services: { id: string; actions: { id: string }[] }[];
+      };
     };
     expect(body.version).toBe(1);
     expect(typeof body.server.current_time).toBe('number');
-    expect(body.server.services).toEqual([]);
+    const timer = body.server.services.find((s) => s.id === 'timer');
+    expect(timer?.actions.map((a) => a.id)).toEqual([
+      'every_minutes',
+      'at_datetime',
+    ]);
   });
 
   afterEach(async () => {

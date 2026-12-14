@@ -23,6 +23,11 @@ export interface NodeContext {
   userId: string;
   /** OAuth access token of the user for this service (#18); absent for services without auth */
   accessToken?: string;
+  /**
+   * Actions only: when this trigger was last checked (#24). An action returns the occurrences
+   * after it, so each one fires once. Absent on the first check, which only sets the starting point.
+   */
+  since?: Date;
 }
 
 interface NodeDef {
