@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HooksModule } from './hooks/hooks.module';
 import { RegistryModule } from './registry/registry.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { databaseOptions } from './database/database.options';
@@ -23,6 +24,7 @@ import { WorkflowsModule } from './workflows/workflows.module';
     UsersModule,
     SubscriptionsModule,
     WorkflowsModule,
+    HooksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
