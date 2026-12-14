@@ -1,10 +1,13 @@
+# Works from a fresh clone with no .env: every variable has a development
+# default (${VAR:-default}). Real values go in .env (see .env.example), which
+# overrides them; the defaults are not secret and must not be used in production.
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-area}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-area}
+      POSTGRES_DB: ${POSTGRES_DB:-area}
     # No published port: only reachable from the Compose network
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -16,9 +19,14 @@ services:
 
   server:
     build: ./server
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DATABASE_URL: postgres://${POSTGRES_USER:-area}:${POSTGRES_PASSWORD:-area}@db:5432/${POSTGRES_DB:-area}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me}
+      JWT_EMAIL_SECRET: ${JWT_EMAIL_SECRET:-dev-only-email-secret-change-me}
+      WEB_URL: ${WEB_URL:-http://localhost:8081}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
     ports:

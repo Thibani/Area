@@ -91,4 +91,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env && docker compose build
+      # No .env on purpose: the stack must start from a fresh clone (#74)
+      - run: docker compose config --quiet && docker compose build

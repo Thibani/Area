@@ -5,10 +5,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { HooksModule } from './hooks/hooks.module';
 import { RegistryModule } from './registry/registry.module';
+import { ReviewsModule } from './reviews/reviews.module';
+import { RunsModule } from './runs/runs.module';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { databaseOptions } from './database/database.options';
 import { validateEnv } from './env.validation';
 import { UsersModule } from './users/users.module';
+import { WorkflowsModule } from './workflows/workflows.module';
 
 @Module({
   imports: [
@@ -29,6 +34,11 @@ import { UsersModule } from './users/users.module';
     RegistryModule,
     UsersModule,
     AuthModule,
+    SubscriptionsModule,
+    WorkflowsModule,
+    HooksModule,
+    RunsModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
   providers: [

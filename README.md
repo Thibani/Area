@@ -11,8 +11,13 @@ Automation platform (IFTTT / Zapier style): an application server, a web client 
 ## Run
 
 ```sh
-cp .env.example .env
 docker compose up --build
+```
+
+That is all from a fresh clone: every setting has a development default. To change one (secrets, ports, credentials), copy `.env.example` to `.env` and edit it; never use the defaults in production.
+
+```sh
+cp .env.example .env   # optional
 ```
 
 | Endpoint | URL |
@@ -23,7 +28,7 @@ docker compose up --build
 | Web client | http://localhost:8081 |
 | Android APK | http://localhost:8081/client.apk |
 
-PostgreSQL is only reachable from the Compose network (no published port). Credentials come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Why PostgreSQL: [ADR-002](docs/adr/0002-postgresql.md).
+PostgreSQL is only reachable from the Compose network (no published port). Credentials come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Why PostgreSQL: [ADR-002](docs/adr/0002-postgresql.md). Tables and relations: [data model](docs/data-model.md).
 
 ## Develop
 
