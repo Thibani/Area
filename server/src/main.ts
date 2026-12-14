@@ -8,6 +8,8 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('AREA API')
     .setVersion('0.1.0')
+    // "Authorize" button in Swagger UI, for routes marked @ApiBearerAuth()
+    .addBearerAuth()
     .build();
   // Browsable UI at /api/docs, raw spec at /api/docs-json (client contract)
   SwaggerModule.setup(

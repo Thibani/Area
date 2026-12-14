@@ -1,6 +1,7 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
+import { Public } from '../auth/decorators/public.decorator';
 import { RegistryService } from './registry.service';
 import type { ActionDef, ReactionDef } from './registry.types';
 
@@ -26,6 +27,7 @@ const node = ({
 export class AboutController {
   constructor(private readonly registry: RegistryService) {}
 
+  @Public()
   @Get('about.json')
   @ApiOkResponse({
     description:
