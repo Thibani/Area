@@ -7,6 +7,7 @@ import { RegistryModule } from './registry/registry.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { databaseOptions } from './database/database.options';
 import { UsersModule } from './users/users.module';
+import { WorkflowsModule } from './workflows/workflows.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { UsersModule } from './users/users.module';
     RegistryModule,
     UsersModule,
     SubscriptionsModule,
+    WorkflowsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
