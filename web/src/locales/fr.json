@@ -15,7 +15,23 @@
   "home": {
     "title": "Automatisez vos services",
     "lede": "Connectez vos comptes et créez des AREA : quand une action se produit, les réactions s'exécutent automatiquement.",
-    "cta": "Créer un compte"
+    "cta": "Créer un compte",
+    "badge": "Actions → RÉActions",
+    "howTitle": "Comment ça marche",
+    "steps": {
+      "connect": {
+        "title": "Connectez vos services",
+        "text": "Reliez les comptes que vous utilisez déjà : GitHub, Discord, Gmail et plus."
+      },
+      "build": {
+        "title": "Créez un workflow",
+        "text": "Choisissez un déclencheur, enchaînez des réactions et ajoutez une condition si besoin."
+      },
+      "relax": {
+        "title": "Laissez tourner",
+        "text": "Le serveur surveille le déclencheur et lance les réactions pour vous, même quand vous êtes absent."
+      }
+    }
   },
   "auth": {
     "email": "E-mail",

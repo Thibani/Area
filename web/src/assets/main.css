@@ -1,7 +1,87 @@
 @import "tailwindcss";
 
-/* WCAG 2.4.7: keyboard focus always visible, whatever the component styles */
-:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
+/*
+ * Design tokens. Every color adapts to the OS light/dark preference through light-dark(),
+ * so no component needs `dark:` variants. Text pairs meet WCAG AA (4.5:1), field borders and
+ * focus rings meet the 3:1 non-text minimum, in both schemes.
+ */
+@theme inline {
+  --color-canvas: light-dark(#f5f6fa, #0c0f16);
+  --color-surface: light-dark(#ffffff, #151a24);
+  --color-surface-2: light-dark(#eef0f6, #1c2230);
+  --color-ink: light-dark(#121725, #e9ebf3);
+  --color-muted: light-dark(#4d5466, #a4abbd);
+  --color-line: light-dark(#868ea2, #6b7388);
+  --color-line-soft: light-dark(#e2e5ee, #262d3c);
+  --color-brand: light-dark(#4f46e5, #8f97ff);
+  --color-brand-strong: light-dark(#4338ca, #aab0ff);
+  --color-brand-soft: light-dark(#eef0ff, #22264a);
+  --color-on-brand: light-dark(#ffffff, #0c0f16);
+  --color-danger: light-dark(#b42318, #ff9a8f);
+  --color-danger-soft: light-dark(#fef3f2, #2b1517);
+  --color-success: light-dark(#067647, #75e4a8);
+  --color-success-soft: light-dark(#ecfdf3, #102519);
+}
+
+:root {
+  color-scheme: light dark;
+  accent-color: var(--color-brand);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* WCAG 2.4.7: keyboard focus always visible. In the base layer so an explicit utility (outline-none on
+   <main>, which only receives focus programmatically after navigation) can still opt out */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line-soft bg-surface p-6 shadow-sm;
+  }
+  .label {
+    @apply block text-sm font-semibold;
+  }
+  .hint {
+    @apply mt-1 text-sm text-muted;
+  }
+  .field {
+    @apply mt-1.5 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted;
+  }
+  .btn {
+    /* Transparent border: in forced-colors mode the button still gets a visible outline */
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  /* Use with .btn: class="btn btn-primary" */
+  .btn-primary {
+    @apply bg-brand text-on-brand hover:bg-brand-strong;
+  }
+  .btn-secondary {
+    @apply border-line bg-surface text-ink hover:bg-surface-2;
+  }
+  .btn-ghost {
+    @apply px-2 py-1 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink;
+  }
+  .btn-danger {
+    @apply px-2 py-1 text-sm font-medium text-danger hover:bg-danger-soft;
+  }
+  .link {
+    @apply rounded font-semibold text-brand underline decoration-2 underline-offset-4 hover:text-brand-strong;
+  }
+  .alert-error {
+    @apply rounded-lg border border-danger bg-danger-soft p-3 text-danger;
+  }
+  .alert-success {
+    @apply rounded-lg border border-success bg-success-soft p-3 text-success;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

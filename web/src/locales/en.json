@@ -15,7 +15,23 @@
   "home": {
     "title": "Automate your services",
     "lede": "Connect your accounts and create AREAs: when an action happens, reactions run automatically.",
-    "cta": "Create an account"
+    "cta": "Create an account",
+    "badge": "Actions → REActions",
+    "howTitle": "How it works",
+    "steps": {
+      "connect": {
+        "title": "Connect your services",
+        "text": "Link the accounts you already use: GitHub, Discord, Gmail and more."
+      },
+      "build": {
+        "title": "Build a workflow",
+        "text": "Pick a trigger, chain reactions, and add a condition if you need one."
+      },
+      "relax": {
+        "title": "Let it run",
+        "text": "The server watches the trigger and runs the reactions for you, even when you are away."
+      }
+    }
   },
   "auth": {
     "email": "Email",

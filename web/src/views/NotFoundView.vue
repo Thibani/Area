@@ -5,6 +5,9 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <h1 class="mb-6 text-2xl font-bold">{{ t('notFound.title') }}</h1>
-  <RouterLink to="/" class="rounded text-blue-700 underline">{{ t('notFound.back') }}</RouterLink>
+  <div class="py-16 text-center">
+    <p aria-hidden="true" class="text-6xl font-bold text-brand">404</p>
+    <h1 class="mt-4 mb-6 text-2xl font-bold tracking-tight">{{ t('notFound.title') }}</h1>
+    <RouterLink to="/" class="btn btn-primary">{{ t('notFound.back') }}</RouterLink>
+  </div>
 </template>
