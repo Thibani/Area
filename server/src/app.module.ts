@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HooksModule } from './hooks/hooks.module';
 import { RegistryModule } from './registry/registry.module';
+import { RunsModule } from './runs/runs.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { databaseOptions } from './database/database.options';
 import { UsersModule } from './users/users.module';
@@ -25,6 +26,7 @@ import { WorkflowsModule } from './workflows/workflows.module';
     SubscriptionsModule,
     WorkflowsModule,
     HooksModule,
+    RunsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
