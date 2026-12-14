@@ -38,6 +38,12 @@ export const routes = [
     meta: { title: 'dashboard.title', requiresAuth: true },
   },
   {
+    path: '/workflows/new',
+    name: 'workflow-new',
+    component: () => import('@/views/WorkflowBuilderView.vue'),
+    meta: { title: 'builder.title', requiresAuth: true },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
