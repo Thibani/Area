@@ -7,11 +7,16 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { RegistryModule } from './registry/registry.module';
 import { databaseOptions } from './database/database.options';
+import { validateEnv } from './env.validation';
 import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../.env'] }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '../.env'],
+      validate: validateEnv,
+    }),
     TypeOrmModule.forRoot({
       ...databaseOptions(),
       autoLoadEntities: true,
