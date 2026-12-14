@@ -14,7 +14,7 @@ import { Workflow } from '../../workflows/entities/workflow.entity';
 import type { WorkflowDefinition } from '../../workflows/entities/workflow.entity';
 
 export type RunStatus =
-  'pending' | 'running' | 'waiting' | 'succeeded' | 'failed';
+  'running' | 'suspended' | 'succeeded' | 'failed' | 'rejected';
 
 /**
  * One execution of a workflow, started by an occurrence of its trigger.
@@ -26,7 +26,7 @@ export type RunStatus =
 @Unique('UQ_runs_hook_event_id', ['hookEventId'])
 @Check(
   'CHK_runs_status',
-  `"status" IN ('pending', 'running', 'waiting', 'succeeded', 'failed')`,
+  `"status" IN ('running', 'suspended', 'succeeded', 'failed', 'rejected')`,
 )
 @Check('CHK_runs_definition_object', `jsonb_typeof("definition") = 'object'`)
 export class Run {
@@ -52,10 +52,10 @@ export class Run {
   @JoinColumn({ name: 'hook_event_id' })
   hookEvent: HookEvent | null;
 
-  // pending → running → succeeded | failed; "waiting": paused until something
-  // external happens (a human review, a retry delay)
+  // running → succeeded | failed (#19); "suspended": stopped on a review
+  // node until a human answers, "rejected": the review was refused (AI-REVIEW)
   @Index('IDX_runs_status')
-  @Column({ type: 'varchar', length: 16, default: 'pending' })
+  @Column({ type: 'varchar', length: 16, default: 'running' })
   status: RunStatus;
 
   // Copy of the workflow definition this run executes: editing the workflow
@@ -69,9 +69,6 @@ export class Run {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
-
-  @Column({ name: 'started_at', type: 'timestamptz', nullable: true })
-  startedAt: Date | null;
 
   @Column({ name: 'finished_at', type: 'timestamptz', nullable: true })
   finishedAt: Date | null;
