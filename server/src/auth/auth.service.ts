@@ -23,14 +23,21 @@ export class AuthService {
     // UsersService hashes the password and throws 409 if the email is taken
     const user = await this.users.create(dto.email, dto.password);
 
-    // The confirmation token uses its own secret, so it can't be used to log in
-    const token = await this.jwt.signAsync(
-      { sub: user.id },
-      { secret: this.config.get('JWT_EMAIL_SECRET'), expiresIn: '24h' },
-    );
+    try {
+      // The confirmation token uses its own secret, so it can't be used to log in
+      const token = await this.jwt.signAsync(
+        { sub: user.id },
+        { secret: this.config.get('JWT_EMAIL_SECRET'), expiresIn: '24h' },
+      );
 
-    const link = `${this.config.get('WEB_URL')}/confirm-email?token=${token}`;
-    await this.mail.sendConfirmation(user.email, link);
+      const link = `${this.config.get('WEB_URL')}/confirm-email?token=${token}`;
+      await this.mail.sendConfirmation(user.email, link);
+    } catch (e) {
+      // Without its confirmation mail the account could never be confirmed, and every new
+      // sign-up with this email would get a 409: remove it so the user can simply retry
+      await this.users.remove(user.id);
+      throw e;
+    }
 
     return { id: user.id, email: user.email };
   }

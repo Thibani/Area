@@ -15,6 +15,7 @@ describe('AuthService', () => {
     verifyCredentials: jest.fn(),
     findById: jest.fn(),
     confirmEmail: jest.fn(),
+    remove: jest.fn(),
   };
 
   const mail = { sendConfirmation: jest.fn() };
@@ -59,6 +60,16 @@ describe('AuthService', () => {
       'test@example.com',
       expect.stringContaining('http://web/confirm-email?token='),
     );
+  });
+
+  it('register removes the new account when the confirmation mail fails', async () => {
+    users.create.mockResolvedValue(user);
+    mail.sendConfirmation.mockRejectedValue(new Error('SMTP down'));
+
+    await expect(
+      service.register({ email: 'test@example.com', password: 'password123' }),
+    ).rejects.toThrow('SMTP down');
+    expect(users.remove).toHaveBeenCalledWith('1');
   });
 
   it('confirm confirms the user of a valid token', async () => {
