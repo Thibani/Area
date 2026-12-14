@@ -12,11 +12,83 @@ export interface User {
   email: string
 }
 
+// Discovery (GET /about.json, server docs/about-json.md) and workflow format (server docs/adr/0003-workflow-engine.md).
+// shortcut: hand-typed like the auth contract, switch to generated types with the rest.
+export type ValueType = 'string' | 'number' | 'boolean'
+export type Value = string | number | boolean
+export interface ParamSpec {
+  name: string
+  type: ValueType
+  description: string
+  required: boolean
+}
+export interface KeySpec {
+  name: string
+  type: ValueType
+  description: string
+}
+export interface NodeInfo {
+  id: string
+  name: string
+  description: string
+  params: ParamSpec[]
+  publishes: KeySpec[]
+}
+export interface ServiceInfo {
+  id: string
+  name: string
+  description: string
+  auth: 'none' | 'oauth2'
+  actions: NodeInfo[]
+  reactions: NodeInfo[]
+}
+export interface About {
+  version: number
+  server: { current_time: number; services: ServiceInfo[] }
+}
+
+export interface TriggerNode {
+  id: string
+  service: string
+  action: string
+  params: Record<string, Value>
+}
+export interface ReactionStep {
+  kind: 'reaction'
+  id: string
+  service: string
+  reaction: string
+  params: Record<string, Value>
+}
+export const CONDITION_OPS = ['equals', 'not_equals', 'contains', 'greater_than', 'less_than'] as const
+export type ConditionOp = (typeof CONDITION_OPS)[number]
+export interface ConditionStep {
+  kind: 'condition'
+  id: string
+  left: string
+  op: ConditionOp
+  right: string
+  then: ReactionStep[]
+  else: ReactionStep[]
+}
+export type Step = ReactionStep | ConditionStep
+export interface WorkflowDefinition {
+  trigger: TriggerNode
+  steps: Step[]
+}
+export interface NewWorkflow {
+  name: string
+  definition: WorkflowDefinition
+}
+
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 export class ApiError extends Error {
-  // status 0 = the server could not be reached
-  constructor(public status: number) {
+  // status 0 = the server could not be reached; details = the server's messages (e.g. 400 validation errors)
+  constructor(
+    public status: number,
+    public details: string[] = [],
+  ) {
     super(`API error ${status}`)
   }
 }
@@ -31,7 +103,11 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string |
   } catch {
     throw new ApiError(0)
   }
-  if (!res.ok) throw new ApiError(res.status)
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { message?: unknown } | null
+    const message = body?.message
+    throw new ApiError(res.status, Array.isArray(message) ? message.map(String) : message ? [String(message)] : [])
+  }
   return (res.status === 204 ? undefined : await res.json()) as T
 }
 
@@ -43,6 +119,9 @@ export const api = {
   confirmEmail: (token: string) =>
     request<void>(`/auth/confirm?token=${encodeURIComponent(token)}`),
   me: (token: string) => request<User>('/auth/me', {}, token),
+  about: () => request<About>('/about.json'),
+  createWorkflow: (body: NewWorkflow, token: string | null) =>
+    request<unknown>('/workflows', { method: 'POST', body: JSON.stringify(body) }, token),
 }
 
 /** i18n key for an API failure, shown to the user. */

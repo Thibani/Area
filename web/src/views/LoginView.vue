@@ -31,8 +31,8 @@ async function submit(credentials: Credentials) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm">
-    <h1 class="mb-6 text-2xl font-bold">{{ t('auth.loginTitle') }}</h1>
+  <div class="card mx-auto max-w-md p-8">
+    <h1 class="mb-6 text-2xl font-bold tracking-tight">{{ t('auth.loginTitle') }}</h1>
     <AuthForm
       :submit-label="t('auth.loginSubmit')"
       password-autocomplete="current-password"
@@ -40,9 +40,9 @@ async function submit(credentials: Credentials) {
       :busy="busy"
       @submit="submit"
     />
-    <p class="mt-6 text-center">
+    <p class="mt-6 text-center text-sm text-muted">
       {{ t('auth.noAccount') }}
-      <RouterLink to="/register" class="rounded text-blue-700 underline">{{ t('nav.register') }}</RouterLink>
+      <RouterLink to="/register" class="link">{{ t('nav.register') }}</RouterLink>
     </p>
   </div>
 </template>

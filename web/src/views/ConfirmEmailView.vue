@@ -25,13 +25,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <h1 class="mb-6 text-2xl font-bold">{{ t('auth.confirmTitle') }}</h1>
-  <p role="status">
-    <template v-if="state === 'pending'">{{ t('auth.confirming') }}</template>
-    <template v-else-if="state === 'ok'">
-      {{ t('auth.confirmed') }}
-      <RouterLink to="/login" class="rounded text-blue-700 underline">{{ t('nav.login') }}</RouterLink>
-    </template>
-    <template v-else>{{ t('auth.confirmFailed') }}</template>
-  </p>
+  <div class="card mx-auto max-w-md p-8">
+    <h1 class="mb-4 text-2xl font-bold tracking-tight">{{ t('auth.confirmTitle') }}</h1>
+    <p role="status">
+      <template v-if="state === 'pending'">{{ t('auth.confirming') }}</template>
+      <template v-else-if="state === 'ok'">
+        {{ t('auth.confirmed') }}
+        <RouterLink to="/login" class="link">{{ t('nav.login') }}</RouterLink>
+      </template>
+      <template v-else>{{ t('auth.confirmFailed') }}</template>
+    </p>
+  </div>
 </template>

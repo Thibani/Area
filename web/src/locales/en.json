@@ -1,10 +1,42 @@
 {
-  "app": { "name": "AREA", "skip": "Skip to content", "nav": "Main navigation", "language": "Language" },
-  "nav": { "home": "Home", "dashboard": "My AREAs", "login": "Log in", "register": "Sign up", "logout": "Log out" },
+  "app": {
+    "name": "AREA",
+    "skip": "Skip to content",
+    "nav": "Main navigation",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "dashboard": "My AREAs",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out"
+  },
   "home": {
     "title": "Automate your services",
     "lede": "Connect your accounts and create AREAs: when an action happens, reactions run automatically.",
-    "cta": "Create an account"
+    "cta": "Create an account",
+    "badge": "Actions → REActions",
+    "howTitle": "How it works",
+    "steps": {
+      "connect": {
+        "title": "Connect your services",
+        "text": "Link the accounts you already use: GitHub, Discord, Gmail and more."
+      },
+      "build": {
+        "title": "Build a workflow",
+        "text": "Pick a trigger, chain reactions, and add a condition if you need one."
+      },
+      "relax": {
+        "title": "Let it run",
+        "text": "The server watches the trigger and runs the reactions for you, even when you are away."
+      }
+    }
   },
   "auth": {
     "email": "Email",
@@ -24,13 +56,60 @@
     "confirmed": "Your email is confirmed. You can now log in.",
     "confirmFailed": "This confirmation link is invalid or has expired."
   },
-  "dashboard": { "title": "My AREAs", "empty": "You have no AREA yet." },
-  "notFound": { "title": "Page not found", "back": "Back to home" },
+  "dashboard": {
+    "title": "My AREAs",
+    "empty": "You have no AREA yet.",
+    "create": "Create a workflow",
+    "emptyHint": "Create your first workflow: a trigger, then the reactions it should start."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
   "errors": {
     "400": "Please check the form fields.",
     "401": "Wrong email or password, or email not confirmed yet.",
     "409": "An account already exists with this email.",
     "network": "Cannot reach the server. Try again later.",
     "unknown": "Something went wrong. Try again."
+  },
+  "builder": {
+    "title": "New workflow",
+    "loading": "Loading the services…",
+    "name": "Name",
+    "nameRequired": "Give the workflow a name.",
+    "trigger": "Trigger: when…",
+    "action": "Action",
+    "reaction": "Reaction",
+    "choose": "Choose…",
+    "step": "Step {n}",
+    "condition": "Condition",
+    "left": "Value",
+    "op": "Comparison",
+    "right": "Compared with",
+    "conditionHint": "Values you can compare:",
+    "then": "If true",
+    "else": "If false",
+    "thenStep": "If true, reaction {n}",
+    "elseStep": "If false, reaction {n}",
+    "addThen": "Add a reaction if true",
+    "addElse": "Add a reaction if false",
+    "addReaction": "Add a reaction",
+    "addCondition": "Add a condition (last step)",
+    "remove": "Remove {node}",
+    "insertValue": "Insert a value into {param}…",
+    "ops": {
+      "equals": "equals",
+      "not_equals": "differs from",
+      "contains": "contains",
+      "greater_than": "is greater than",
+      "less_than": "is less than"
+    },
+    "save": "Save the workflow",
+    "saved": "Workflow saved.",
+    "saveUnavailable": "Saving workflows is not available on the server yet.",
+    "json": "Show the definition sent to the server",
+    "lede": "A trigger starts the workflow; the reactions run one after the other. End with a condition to choose between two paths.",
+    "noReactions": "No service offers a reaction yet."
   }
 }

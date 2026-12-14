@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Applies the saved theme before the first paint (no flash of the wrong scheme). See src/theme.ts
+      try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark' } catch {}
+    </script>
     <title>AREA</title>
   </head>
   <body>

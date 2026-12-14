@@ -1,10 +1,42 @@
 {
-  "app": { "name": "AREA", "skip": "Aller au contenu", "nav": "Navigation principale", "language": "Langue" },
-  "nav": { "home": "Accueil", "dashboard": "Mes AREA", "login": "Connexion", "register": "Inscription", "logout": "Déconnexion" },
+  "app": {
+    "name": "AREA",
+    "skip": "Aller au contenu",
+    "nav": "Navigation principale",
+    "language": "Langue",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre"
+    }
+  },
+  "nav": {
+    "home": "Accueil",
+    "dashboard": "Mes AREA",
+    "login": "Connexion",
+    "register": "Inscription",
+    "logout": "Déconnexion"
+  },
   "home": {
     "title": "Automatisez vos services",
     "lede": "Connectez vos comptes et créez des AREA : quand une action se produit, les réactions s'exécutent automatiquement.",
-    "cta": "Créer un compte"
+    "cta": "Créer un compte",
+    "badge": "Actions → RÉActions",
+    "howTitle": "Comment ça marche",
+    "steps": {
+      "connect": {
+        "title": "Connectez vos services",
+        "text": "Reliez les comptes que vous utilisez déjà : GitHub, Discord, Gmail et plus."
+      },
+      "build": {
+        "title": "Créez un workflow",
+        "text": "Choisissez un déclencheur, enchaînez des réactions et ajoutez une condition si besoin."
+      },
+      "relax": {
+        "title": "Laissez tourner",
+        "text": "Le serveur surveille le déclencheur et lance les réactions pour vous, même quand vous êtes absent."
+      }
+    }
   },
   "auth": {
     "email": "E-mail",
@@ -24,13 +56,60 @@
     "confirmed": "Votre e-mail est confirmé. Vous pouvez maintenant vous connecter.",
     "confirmFailed": "Ce lien de confirmation est invalide ou a expiré."
   },
-  "dashboard": { "title": "Mes AREA", "empty": "Vous n'avez encore aucune AREA." },
-  "notFound": { "title": "Page introuvable", "back": "Retour à l'accueil" },
+  "dashboard": {
+    "title": "Mes AREA",
+    "empty": "Vous n'avez encore aucune AREA.",
+    "create": "Créer un workflow",
+    "emptyHint": "Créez votre premier workflow : un déclencheur, puis les réactions qu'il doit lancer."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  },
   "errors": {
     "400": "Vérifiez les champs du formulaire.",
     "401": "E-mail ou mot de passe incorrect, ou e-mail pas encore confirmé.",
     "409": "Un compte existe déjà avec cet e-mail.",
     "network": "Impossible de joindre le serveur. Réessayez plus tard.",
     "unknown": "Une erreur est survenue. Réessayez."
+  },
+  "builder": {
+    "title": "Nouveau workflow",
+    "loading": "Chargement des services…",
+    "name": "Nom",
+    "nameRequired": "Donnez un nom au workflow.",
+    "trigger": "Déclencheur : quand…",
+    "action": "Action",
+    "reaction": "Réaction",
+    "choose": "Choisir…",
+    "step": "Étape {n}",
+    "condition": "Condition",
+    "left": "Valeur",
+    "op": "Comparaison",
+    "right": "Comparée à",
+    "conditionHint": "Valeurs que vous pouvez comparer :",
+    "then": "Si vrai",
+    "else": "Si faux",
+    "thenStep": "Si vrai, réaction {n}",
+    "elseStep": "Si faux, réaction {n}",
+    "addThen": "Ajouter une réaction si vrai",
+    "addElse": "Ajouter une réaction si faux",
+    "addReaction": "Ajouter une réaction",
+    "addCondition": "Ajouter une condition (dernière étape)",
+    "remove": "Supprimer {node}",
+    "insertValue": "Insérer une valeur dans {param}…",
+    "ops": {
+      "equals": "est égal à",
+      "not_equals": "est différent de",
+      "contains": "contient",
+      "greater_than": "est supérieur à",
+      "less_than": "est inférieur à"
+    },
+    "save": "Enregistrer le workflow",
+    "saved": "Workflow enregistré.",
+    "saveUnavailable": "L'enregistrement des workflows n'est pas encore disponible sur le serveur.",
+    "json": "Afficher la définition envoyée au serveur",
+    "lede": "Un déclencheur lance le workflow ; les réactions s'exécutent l'une après l'autre. Terminez par une condition pour choisir entre deux chemins.",
+    "noReactions": "Aucun service ne propose encore de réaction."
   }
 }

@@ -24,9 +24,9 @@ async function submit(credentials: Credentials) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-sm">
-    <h1 class="mb-6 text-2xl font-bold">{{ t('auth.registerTitle') }}</h1>
-    <p v-if="done" role="status" class="rounded border border-green-700 bg-green-50 p-3 text-green-900">
+  <div class="card mx-auto max-w-md p-8">
+    <h1 class="mb-6 text-2xl font-bold tracking-tight">{{ t('auth.registerTitle') }}</h1>
+    <p v-if="done" role="status" class="alert-success">
       {{ t('auth.registered') }}
     </p>
     <AuthForm
@@ -37,9 +37,9 @@ async function submit(credentials: Credentials) {
       :busy="busy"
       @submit="submit"
     />
-    <p class="mt-6 text-center">
+    <p class="mt-6 text-center text-sm text-muted">
       {{ t('auth.hasAccount') }}
-      <RouterLink to="/login" class="rounded text-blue-700 underline">{{ t('nav.login') }}</RouterLink>
+      <RouterLink to="/login" class="link">{{ t('nav.login') }}</RouterLink>
     </p>
   </div>
 </template>
