@@ -49,6 +49,16 @@ npm run migration:show     # list applied / pending
 
 The CLI reads `server/src/database/data-source.ts`, which loads the root `.env`; it needs the database published locally (see above).
 
+### Tests
+
+```sh
+cd server
+npm test            # unit tests, no database
+npm run test:e2e    # against a real PostgreSQL
+```
+
+e2e tests delete the data of the tables they use, so they only run on a database whose name ends with `_test` (they refuse otherwise). CI provides one. Locally, they use the credentials of the root `.env` with `_test` appended to `POSTGRES_DB`, and create that database on first run: only the `db` container needs to be up.
+
 ## CI / mirroring
 
 - `.github/workflows/ci.yml`: lint, test and build for server, web and mobile, plus `docker compose build`, on every PR and push to `main`.

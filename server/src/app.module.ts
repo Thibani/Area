@@ -18,6 +18,8 @@ import { UsersModule } from './users/users.module';
       // Pending migrations are applied at startup: a clean `docker compose up`
       // creates the schema with no manual step
       migrationsRun: true,
+      // Tests fail fast with the real error instead of retrying for 30 s
+      retryAttempts: process.env.NODE_ENV === 'test' ? 0 : undefined,
     }),
     RegistryModule,
     UsersModule,
