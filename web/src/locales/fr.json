@@ -3,7 +3,12 @@
     "name": "AREA",
     "skip": "Aller au contenu",
     "nav": "Navigation principale",
-    "language": "Langue"
+    "language": "Langue",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre"
+    }
   },
   "nav": {
     "home": "Accueil",

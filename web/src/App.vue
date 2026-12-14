@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
+import { SCHEMES, scheme, setScheme } from '@/theme'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -28,6 +29,11 @@ function logout() {
   router.push({ name: 'home' })
 }
 
+const LOCALE_NAMES: Record<Locale, string> = { fr: 'Français', en: 'English' }
+
+// One option of the header pills (theme, language): a visually hidden radio inside its label
+const segment =
+  'grid h-8 min-w-8 cursor-pointer place-items-center rounded-full border border-transparent px-2 text-xs font-semibold text-muted hover:text-ink has-checked:border-line-soft has-checked:bg-surface has-checked:text-brand has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-brand'
 const link =
   'rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand'
 </script>
@@ -56,21 +62,63 @@ const link =
           <RouterLink to="/register" class="btn btn-primary ml-1 py-1.5 text-sm">{{ t('nav.register') }}</RouterLink>
         </template>
       </nav>
-      <label class="flex items-center gap-2 text-sm text-muted">
-        {{ t('app.language') }}
-        <select
-          :value="locale"
-          class="rounded-lg border border-line bg-surface px-2 py-1 text-ink"
-          @change="setLocale(($event.target as HTMLSelectElement).value as Locale)"
-        >
-          <option v-for="l in LOCALES" :key="l" :value="l" :lang="l">
-            {{ l === 'fr' ? 'Français' : 'English' }}
-          </option>
-        </select>
-      </label>
+      <div class="flex items-center gap-2">
+        <fieldset class="flex rounded-full border border-line-soft bg-surface-2 p-0.5">
+          <legend class="sr-only">{{ t('app.theme') }}</legend>
+          <label v-for="th in SCHEMES" :key="th" :title="t(`app.themes.${th}`)" :class="segment">
+            <input
+              type="radio"
+              name="theme"
+              :value="th"
+              :checked="scheme === th"
+              class="sr-only"
+              @change="setScheme(th)"
+            />
+            <span class="sr-only">{{ t(`app.themes.${th}`) }}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <template v-if="th === 'light'">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                />
+              </template>
+              <path v-else d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+            </svg>
+          </label>
+        </fieldset>
+        <fieldset class="flex rounded-full border border-line-soft bg-surface-2 p-0.5">
+          <legend class="sr-only">{{ t('app.language') }}</legend>
+          <label v-for="l in LOCALES" :key="l" :lang="l" :title="LOCALE_NAMES[l]" :class="segment">
+            <input
+              type="radio"
+              name="locale"
+              :value="l"
+              :checked="locale === l"
+              class="sr-only"
+              @change="setLocale(l)"
+            />
+            <span class="sr-only">{{ LOCALE_NAMES[l] }}</span>
+            <span aria-hidden="true">{{ l.toUpperCase() }}</span>
+          </label>
+        </fieldset>
+      </div>
     </div>
   </header>
-  <main id="main" ref="main" tabindex="-1" class="mx-auto w-full max-w-5xl px-4 py-10 outline-none sm:px-6">
+  <main
+    id="main"
+    ref="main"
+    tabindex="-1"
+    class="mx-auto w-full max-w-5xl px-4 py-10 outline-none sm:px-6"
+  >
     <RouterView />
   </main>
 </template>
