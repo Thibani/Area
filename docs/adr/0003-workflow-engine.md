@@ -75,7 +75,9 @@ PostgreSQL, where the database enforces relations.
 - **Execution** (#19): the engine walks the steps in order. Before a node runs, each `{{id.key}}` in its
   string params is replaced by the value published earlier in this run. The condition compares two strings
   (numbers for `greater_than` / `less_than`) and runs one branch. Each node's output is stored with the run
-  so later nodes and the run history can read it.
+  so later nodes and the run history can read it. If a referenced value is missing at runtime (absent,
+  `null` or `undefined`), the node fails with an error naming the reference and the run stops: incomplete
+  data is never sent to a service.
 
 ## Consequences
 
