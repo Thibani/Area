@@ -10,7 +10,7 @@ workflows/
 └── README.md
 ```
 
-The whole node chain is stored as **one JSONB document** (`definition`), validated by the server before it is saved: see [ADR-0003](../../../docs/adr/0003-workflow-definition-jsonb.md) for why it is not a `workflow_nodes` table. The shape of that document and its save-time validation are defined by the workflow model (#16).
+The whole node chain is stored as **one JSONB document** (`definition`), validated by the server before it is saved: [ADR-0003](../../../docs/adr/0003-workflow-engine.md) explains why it is not a `workflow_nodes` table, and describes its shape (`WorkflowDefinition` in `workflow.types.ts`) and its save-time validation (`workflow.validator.ts`).
 
 ## The table
 
@@ -44,7 +44,7 @@ The label shown in the clients ("Invoices to Drive").
 
 ### `enabled` — `boolean`, `true` by default
 
-A disabled workflow is kept, but its trigger is no longer watched. Toggled from the web builder and from mobile (`enable`/`disable` endpoints, #16). The server also disables, or pauses, workflows whose service subscription has `expired` (see `subscriptions/README.md`).
+A disabled workflow is kept, but its trigger is no longer watched. Toggled from the web builder and from mobile (`PATCH /workflows/:id` with `{ "enabled": false }`). The server also disables, or pauses, workflows whose service subscription has `expired` (see `subscriptions/README.md`).
 
 ### `definition` — `jsonb`, required, `CHECK (jsonb_typeof(definition) = 'object')`
 
@@ -54,7 +54,7 @@ The node chain: trigger, reactions, optional condition with its `then`/`else` br
 - The database only checks that it is a JSON **object**, so an array, a string or `null` are refused. Everything inside it (one trigger, linear chain, a single non-nested condition, references only to keys published by an earlier node) is checked **by the server, before every save**: that validation is the only guard of the document.
 - Each node has an id **inside** the document: the run steps reference nodes by that id.
 
-Example of a query on it (not a contract: the shape is defined by #16):
+Example of a query on it:
 
 ```sql
 SELECT id, name FROM workflows
@@ -78,19 +78,23 @@ Filled by TypeORM: when the workflow was created and last changed.
 - **Subscriptions**: a workflow uses the services named in its `definition`; there is no foreign key to `subscriptions`. When a subscription expires, the server finds the workflows using that service with a query on `definition`.
 - **Nodes**: they live in `definition`, not in a table (ADR-0003). Runs will keep a copy of the definition they executed, so editing a workflow never rewrites past runs.
 
+## API
+
+All routes need a signed-in user (`Authorization: Bearer …`) and only ever touch **that user's** workflows: another user's id answers `404`, exactly like an id that does not exist, so ids cannot be probed.
+
+| Route                   | Body                                   | Answer                                                   |
+| ----------------------- | -------------------------------------- | -------------------------------------------------------- |
+| `POST /workflows`       | `{ name, definition }`                 | `201` the saved workflow · `400` one message per problem |
+| `GET /workflows`        |                                        | `200` the user's workflows, newest first                 |
+| `GET /workflows/:id`    |                                        | `200` · `404`                                            |
+| `PATCH /workflows/:id`  | any of `name`, `definition`, `enabled` | `200` · `400` · `404`                                    |
+| `DELETE /workflows/:id` |                                        | `204` · `404`                                            |
+
+A `definition` is checked by `validateWorkflow` on create **and** on edit; a `400` lists every problem with the path of the field (`steps[0].params.text: "nobody" is not a node that runs before this one`), which the web builder shows as is. A malformed `:id` answers `400` (not a database error).
+
 ## Using it from another module
 
-`WorkflowsModule` exports the TypeORM repository for now; a `WorkflowsService` (CRUD + validation, #16) will wrap it.
-
-```ts
-@Injectable()
-export class WorkflowsService {
-  constructor(
-    @InjectRepository(Workflow)
-    private readonly workflows: Repository<Workflow>,
-  ) {}
-}
-```
+Import `WorkflowsModule` and go through `WorkflowsService` (`create`, `list`, `get`, `update`, `remove`, all scoped to a user id), so the validation and the ownership check are never skipped. The engine and the hooks, which read workflows of every user, can use the exported repository directly.
 
 ## Changing the schema
 

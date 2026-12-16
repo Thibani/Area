@@ -10,13 +10,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import type { WorkflowDefinition } from '../workflow.types';
 
-/**
- * The node chain of a workflow: trigger, reactions, optional condition with
- * its two branches, per-node params and `{{ ... }}` mappings. Its exact shape
- * and its save-time validation belong to the workflow model (#16).
- */
-export type WorkflowDefinition = Record<string, unknown>;
+// Re-exported for the entities that copy a definition (runs)
+export type { WorkflowDefinition };
 
 /**
  * A user's automation. The whole node chain is one JSONB document, validated
