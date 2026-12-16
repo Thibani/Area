@@ -83,6 +83,14 @@ export interface NewWorkflow {
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
+/** A saved workflow, as returned by the server. */
+export interface Workflow extends NewWorkflow {
+  id: string
+  enabled: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export class ApiError extends Error {
   // status 0 = the server could not be reached; details = the server's messages (e.g. 400 validation errors)
   constructor(
@@ -121,7 +129,12 @@ export const api = {
   me: (token: string) => request<User>('/auth/me', {}, token),
   about: () => request<About>('/about.json'),
   createWorkflow: (body: NewWorkflow, token: string | null) =>
-    request<unknown>('/workflows', { method: 'POST', body: JSON.stringify(body) }, token),
+    request<Workflow>('/workflows', { method: 'POST', body: JSON.stringify(body) }, token),
+  listWorkflows: (token: string | null) => request<Workflow[]>('/workflows', {}, token),
+  updateWorkflow: (id: string, body: Partial<NewWorkflow> & { enabled?: boolean }, token: string | null) =>
+    request<Workflow>(`/workflows/${id}`, { method: 'PATCH', body: JSON.stringify(body) }, token),
+  deleteWorkflow: (id: string, token: string | null) =>
+    request<void>(`/workflows/${id}`, { method: 'DELETE' }, token),
 }
 
 /** i18n key for an API failure, shown to the user. */
