@@ -7,7 +7,9 @@ import type {
 import { CONDITION_OPS } from './workflow.types';
 
 const ID = /^[a-z][a-z0-9_]*$/;
-const REF = /\{\{\s*([^{}]*?)\s*\}\}/g;
+// One quantifier only (spaces are trimmed in code): overlapping \s* around the capture made
+// matching polynomial on '{{' followed by many spaces (ReDoS, CodeQL js/polynomial-redos)
+const REF = /\{\{([^{}]*)\}\}/g;
 const REF_PATH = /^([a-z][a-z0-9_]*)\.([A-Za-z0-9_]+)$/;
 
 /** Keys readable at a point of the chain: node id -> keys it publishes. */
@@ -38,7 +40,8 @@ export function validateWorkflow(
   };
 
   const checkRefs = (path: string, text: string, scope: Scope) => {
-    for (const [, ref] of text.matchAll(REF)) {
+    for (const [, raw] of text.matchAll(REF)) {
+      const ref = raw.trim();
       const m = REF_PATH.exec(ref);
       if (!m) err(path, `malformed reference "{{${ref}}}"`);
       else if (!scope.has(m[1]))
