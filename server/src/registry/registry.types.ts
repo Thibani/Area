@@ -25,7 +25,8 @@ export interface NodeContext {
   accessToken?: string;
   /**
    * Actions only: when this trigger was last checked (#24). An action returns the occurrences
-   * after it, so each one fires once. Absent on the first check, which only sets the starting point.
+   * after it, so each one fires once. The scheduler passes the last check, or the workflow's last edit
+   * after a restart. Absent: return nothing, only the starting point is set.
    */
   since?: Date;
 }

@@ -7,10 +7,25 @@ hooks/
 ├── entities/
 │   └── hook-event.entity.ts    → table hook_events
 ├── hooks.module.ts
+├── hooks.scheduler.ts          → polls the triggers of enabled workflows
 └── README.md
 ```
 
-For now the module only holds the `hook_events` table; the scheduler and the webhook endpoint come with #24.
+The webhook endpoint (services that push events) is still to come with #24.
+
+## The scheduler
+
+`HooksScheduler` runs every 30 seconds (not in tests, which call `poll()` themselves):
+
+1. load the enabled workflows;
+2. for each, call its trigger action's `execute(params, { since })`, which returns the occurrences after `since`;
+3. for each occurrence, in one transaction: insert it into `hook_events` (`ON CONFLICT DO NOTHING`), and only if it is new, create a `runs` row (status `running`, copy of the definition) and its step 0 (the trigger, its output = the occurrence's data). The executor (#19) then walks the other steps.
+
+`since` is the last check, kept in memory. After a restart it is the workflow's last edit (`updated_at`): occurrences during the downtime are picked up, and the ones already handled are refused by `hook_events`. Ticks while a workflow was disabled are never replayed, since enabling it is an edit.
+
+A failing workflow (provider down…) is logged and skipped; the others still run. A poll still running when the next one is due makes the next one skip.
+
+The external id is, for now, the SHA-256 of the occurrence's output (for the timer: the tick time). Services that publish a provider id should use it instead.
 
 ## The table
 
@@ -69,7 +84,7 @@ Record the event **in the same transaction** as the creation of the run it start
 ## What is not stored here
 
 - **The event's data** (author, message text…): it goes into the run it starts, where it is needed. Not keeping it here avoids a second copy of personal data that would never be read.
-- **Polling state** (last check time, cursor): not part of the dedup; it belongs to the scheduler (#24).
+- **Polling state** (last check time): kept in the scheduler's memory, see above.
 
 ## Constraints
 
