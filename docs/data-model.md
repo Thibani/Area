@@ -142,7 +142,7 @@ Deleting a user deletes everything they own, in one statement, done by the datab
 | Data | Stored as | Why |
 |---|---|---|
 | Ownership, statuses, dates, dedup keys | Columns with constraints | The database must enforce them |
-| Workflow node chain (trigger, nodes, condition, params, `{{ }}` mappings) | `workflows.definition` JSONB | Always read, validated and saved as a whole; its shape follows the services ([ADR-0003](adr/0003-workflow-definition-jsonb.md)) |
+| Workflow node chain (trigger, nodes, condition, params, `{{ }}` mappings) | `workflows.definition` JSONB | Always read, validated and saved as a whole; its shape follows the services ([ADR-0003](adr/0003-workflow-engine.md)) |
 | Definition a run executed | `runs.definition` JSONB (copy) | Editing a workflow never rewrites past runs |
 | Node input / output | `run_steps.input`, `output` JSONB | Their keys depend on each service (`publishes` in `/about.json`) |
 | Reviewed value | `reviews.proposed_value`, `final_value` JSONB | Any JSON value produced by a node |
