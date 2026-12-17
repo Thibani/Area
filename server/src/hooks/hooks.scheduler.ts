@@ -6,6 +6,7 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { EngineService } from '../engine/engine.service';
 import { RegistryService } from '../registry/registry.service';
 import type { Output } from '../registry/registry.types';
 import { RunStep } from '../runs/entities/run-step.entity';
@@ -33,6 +34,7 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   constructor(
     private readonly registry: RegistryService,
     private readonly dataSource: DataSource,
+    private readonly engine: EngineService,
   ) {}
 
   onApplicationBootstrap() {
@@ -80,13 +82,23 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
       userId: workflow.userId,
       since,
     });
-    for (const output of occurrences)
-      await this.start(workflow, trigger.id, output);
+    for (const output of occurrences) {
+      const runId = await this.start(workflow, trigger.id, output);
+      // After the commit, so a slow reaction never holds the transaction open
+      if (runId) await this.engine.continueRun(runId, workflow, output);
+    }
     this.lastCheck.set(workflow.id, checkedAt);
   }
 
-  /** Records the occurrence and creates its run, unless the occurrence was already seen. */
-  private start(workflow: Workflow, triggerId: string, output: Output) {
+  /**
+   * Records the occurrence and creates its run, unless the occurrence was already seen.
+   * Returns the id of the new run, or undefined for an occurrence already seen.
+   */
+  private start(
+    workflow: Workflow,
+    triggerId: string,
+    output: Output,
+  ): Promise<string | undefined> {
     return this.dataSource.transaction(async (em) => {
       const inserted = await em
         .createQueryBuilder()
@@ -97,9 +109,9 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
         .returning('id')
         .execute();
       const hookEvent = (inserted.raw as { id: string }[])[0];
-      if (!hookEvent) return;
+      if (!hookEvent) return undefined;
 
-      // Stays "running" until the executor (#19) walks its steps
+      // Stays "running" until the engine (#19) walks its steps, after the commit
       const run = await em.save(
         em.create(Run, {
           workflowId: workflow.id,
@@ -118,6 +130,7 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
           finishedAt: new Date(),
         }),
       );
+      return run.id;
     });
   }
 }
