@@ -6,9 +6,9 @@
 
 ## Why this deserves a record
 
-The workflow format is the contract between the web builder, the mobile client, the save-time validation
-and the engine, and it is what gets stored. Changing it later means a data migration and changes in three
-components owned by different members.
+The workflow format is the contract between the web builder, the mobile client, the save-time validation,
+the engine (runs and run steps reference the nodes) and the hooks (they read the trigger), and it is what
+gets stored. Changing it later means a data migration and changes in components owned by different members.
 
 ## Context
 
@@ -26,8 +26,10 @@ PostgreSQL, where the database enforces relations.
   inside of the JSON: the server must validate it before saving.
 - **A `workflow_nodes` table (one row per node, with order and branch).** The database checks each node's
   columns, but saving rewrites many rows in a transaction, reading needs a join and a reordering, and the
-  branch structure (then/else) becomes position columns that are easy to get wrong. No query of ours needs
-  a single node on its own.
+  branch structure (then/else) becomes position columns that are easy to get wrong. The structure rules
+  (linear, one condition, branches that end the workflow) still cannot be SQL constraints, so the server
+  validates them anyway, and params and mappings would stay in JSONB in any case. No query of ours needs a
+  single node on its own.
 
 **References between nodes**
 
@@ -39,7 +41,9 @@ PostgreSQL, where the database enforces relations.
 ## Decision
 
 - `workflows` has an owner (`user_id` → `users`, `ON DELETE CASCADE`), an `enabled` flag and the node
-  chain in a **`definition JSONB`** column. The table belongs to the data model (#74); the format and its
+  chain in a **`definition JSONB`** column, written only after the server has validated it. The relational
+  columns keep what the database must enforce: owner, `name`, `enabled`, and `definition` being a JSON
+  object (`CHK_workflows_definition_object`). The table belongs to the data model (#74); the format and its
   validation are defined here (#16).
 - **Format** (`server/src/workflows/workflow.types.ts`):
 
@@ -84,5 +88,9 @@ PostgreSQL, where the database enforces relations.
 - Accepted limit: references are only read inside **string** params. A number or boolean param takes a
   literal value. To lift it, accept a whole-reference value (`"{{trigger.count}}"`) when the key's type
   matches.
-- Runs and their per-node outputs (`runs`, `run_steps`) are stored in tables of their own (#74), linked to
-  the workflow.
+- Node ids live **inside** the document. `run_steps` reference a node by that id, not by a foreign key, and
+  a run keeps a copy of the definition it executed (`runs.definition`), so editing a workflow never changes
+  the history of past runs. Runs and their per-node outputs are stored in tables of their own (#74).
+- A workflow has no foreign key to its subscriptions: the services it uses are read from `definition`. When
+  a subscription expires, the server finds the workflows to pause with a query on `definition` (an
+  expression or GIN index can be added if this becomes slow).

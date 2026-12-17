@@ -44,6 +44,7 @@ function serve(save: { status: number; body: unknown }) {
 
 async function mountBuilder() {
   setLocale('en')
+  localStorage.setItem('token', 't') // signed in, so the dashboard opens after saving
   const wrapper = mount(WorkflowBuilderView, { global: { plugins: [createPinia(), router, i18n] }, attachTo: document.body })
   await flushPromises()
   return wrapper
@@ -80,7 +81,8 @@ describe('WorkflowBuilderView', () => {
         steps: [{ kind: 'reaction', id: 'step_1', service: 'chat', reaction: 'send', params: { text: '{{trigger.fired_at}}' } }],
       },
     })
-    expect(w.text()).toContain('Workflow saved.')
+    // The dashboard is lazy-loaded: the navigation ends a bit later
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('dashboard'))
   })
 
   it('shows every validation error returned by the server', async () => {
@@ -90,14 +92,5 @@ describe('WorkflowBuilderView', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(w.get('[role=alert]').text()).toContain('steps: must be a non-empty array')
-  })
-
-  it('says when the server cannot save workflows yet', async () => {
-    serve({ status: 404, body: { message: 'Cannot POST /workflows' } })
-    const w = await mountBuilder()
-    await w.get('#workflow-name').setValue('Later')
-    await w.get('form').trigger('submit')
-    await flushPromises()
-    expect(w.get('[role=alert]').text()).toBe(i18n.global.t('builder.saveUnavailable'))
   })
 })

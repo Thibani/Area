@@ -7,7 +7,7 @@ Changes made to the Plan since Milestone 1: what changed, why, the evidence, and
 | | |
 |---|---|
 | **Date** | 7/12/2026 (commit `5eebcd5`), at the start of the MVP phase |
-| **Decision records** | [ADR-0001](adr/0001-mongodb.md) (*Superseded*) → [ADR-0002](adr/0002-postgresql.md) (*Accepted*); [ADR-0003](adr/0003-workflow-definition-jsonb.md) for the workflow chain |
+| **Decision records** | [ADR-0001](adr/0001-mongodb.md) (*Superseded*) → [ADR-0002](adr/0002-postgresql.md) (*Accepted*); [ADR-0003](adr/0003-workflow-engine.md) for the workflow chain |
 | **Tracking issue** | #74 |
 
 ### What changed

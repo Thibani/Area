@@ -187,4 +187,16 @@ describe('validateWorkflow', () => {
       }),
     ).toEqual(['steps[0].left: "b" is not a node that runs before this one']);
   });
+
+  it('stays fast on "{{" followed by many spaces (ReDoS)', () => {
+    // The old regex took minutes on 20 000 spaces: this would hang the server on one request
+    const start = Date.now();
+    expect(
+      validate({ trigger, steps: [send('a', `{{${' '.repeat(100_000)}`)] }),
+    ).toEqual([]);
+    expect(
+      validate({ trigger, steps: [send('a', '{{  trigger.time  }}')] }),
+    ).toEqual([]);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
 });

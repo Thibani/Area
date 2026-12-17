@@ -60,7 +60,15 @@
     "title": "Mes AREA",
     "empty": "Vous n'avez encore aucune AREA.",
     "create": "Créer un workflow",
-    "emptyHint": "Créez votre premier workflow : un déclencheur, puis les réactions qu'il doit lancer."
+    "emptyHint": "Créez votre premier workflow : un déclencheur, puis les réactions qu'il doit lancer.",
+    "loading": "Chargement de vos workflows…",
+    "enabled": "Actif",
+    "toggle": "Exécuter « {name} »",
+    "delete": "Supprimer « {name} »",
+    "confirmDelete": "Supprimer le workflow « {name} » ? Cette action est définitive.",
+    "trigger": "Quand : {node}",
+    "steps": "aucune réaction | 1 réaction | {n} réactions",
+    "deleteShort": "Supprimer"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -106,8 +114,6 @@
       "less_than": "est inférieur à"
     },
     "save": "Enregistrer le workflow",
-    "saved": "Workflow enregistré.",
-    "saveUnavailable": "L'enregistrement des workflows n'est pas encore disponible sur le serveur.",
     "json": "Afficher la définition envoyée au serveur",
     "lede": "Un déclencheur lance le workflow ; les réactions s'exécutent l'une après l'autre. Terminez par une condition pour choisir entre deux chemins.",
     "noReactions": "Aucun service ne propose encore de réaction."

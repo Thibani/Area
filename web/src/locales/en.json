@@ -60,7 +60,15 @@
     "title": "My AREAs",
     "empty": "You have no AREA yet.",
     "create": "Create a workflow",
-    "emptyHint": "Create your first workflow: a trigger, then the reactions it should start."
+    "emptyHint": "Create your first workflow: a trigger, then the reactions it should start.",
+    "loading": "Loading your workflows…",
+    "enabled": "Active",
+    "toggle": "Run “{name}”",
+    "delete": "Delete “{name}”",
+    "confirmDelete": "Delete the workflow “{name}”? This cannot be undone.",
+    "trigger": "When: {node}",
+    "steps": "no reaction | 1 reaction | {n} reactions",
+    "deleteShort": "Delete"
   },
   "notFound": {
     "title": "Page not found",
@@ -106,8 +114,6 @@
       "less_than": "is less than"
     },
     "save": "Save the workflow",
-    "saved": "Workflow saved.",
-    "saveUnavailable": "Saving workflows is not available on the server yet.",
     "json": "Show the definition sent to the server",
     "lede": "A trigger starts the workflow; the reactions run one after the other. End with a condition to choose between two paths.",
     "noReactions": "No service offers a reaction yet."

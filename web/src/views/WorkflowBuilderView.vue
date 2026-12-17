@@ -29,7 +29,6 @@ const def = reactive<WorkflowDefinition>({
   steps: [],
 })
 const errors = ref<string[]>([])
-const saved = ref(false)
 const busy = ref(false)
 
 onMounted(async () => {
@@ -80,7 +79,6 @@ function addToBranch(branch: 'then' | 'else') {
 
 async function save() {
   errors.value = []
-  saved.value = false
   if (!name.value.trim()) {
     errors.value = [t('builder.nameRequired')]
     return
@@ -88,7 +86,7 @@ async function save() {
   busy.value = true
   try {
     await api.createWorkflow({ name: name.value.trim(), definition: toDefinition(def) }, auth.token)
-    saved.value = true
+    await router.push({ name: 'dashboard' })
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) {
       // Session expired: log in again, then come back here
@@ -96,8 +94,6 @@ async function save() {
       await router.push({ name: 'login', query: { redirect: route.fullPath } })
     } else if (e instanceof ApiError && e.status === 400 && e.details.length) {
       errors.value = e.details
-    } else if (e instanceof ApiError && e.status === 404) {
-      errors.value = [t('builder.saveUnavailable')]
     } else {
       errors.value = [t(errorKey(e))]
     }
@@ -251,7 +247,6 @@ async function save() {
             <li v-for="e in errors" :key="e">{{ e }}</li>
           </ul>
         </div>
-        <p v-if="saved" role="status" class="alert-success">{{ t('builder.saved') }}</p>
 
         <div class="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-soft bg-surface/95 p-3 shadow-lg backdrop-blur">
           <details class="text-sm">
