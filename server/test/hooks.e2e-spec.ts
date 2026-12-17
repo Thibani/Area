@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { EngineService } from '../src/engine/engine.service';
 import { HooksScheduler } from '../src/hooks/hooks.scheduler';
 import { RegistryService } from '../src/registry/registry.service';
 import { RunStep } from '../src/runs/entities/run-step.entity';
@@ -63,7 +64,11 @@ describe('Hooks scheduler (e2e)', () => {
 
     const [run, ...others] = await runs();
     expect(others).toHaveLength(0);
-    expect(run).toMatchObject({ workflowId: workflow.id, status: 'running' });
+    // No step after the trigger: the engine ends the run right away
+    expect(run).toMatchObject({
+      workflowId: workflow.id,
+      status: 'succeeded',
+    });
     expect(run.hookEventId).not.toBeNull();
     const steps = await dataSource
       .getRepository(RunStep)
@@ -86,7 +91,11 @@ describe('Hooks scheduler (e2e)', () => {
     await scheduler.poll();
     await scheduler.poll();
     // A new scheduler has no memory of the last check, like after a restart
-    await new HooksScheduler(app.get(RegistryService), dataSource).poll();
+    await new HooksScheduler(
+      app.get(RegistryService),
+      dataSource,
+      app.get(EngineService),
+    ).poll();
     expect(await runs()).toHaveLength(1);
   });
 
