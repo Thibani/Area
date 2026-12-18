@@ -3,7 +3,8 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: webhook signatures are checked on the exact bytes received (#24)
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   app.enableCors();
   const config = new DocumentBuilder()
     .setTitle('AREA API')

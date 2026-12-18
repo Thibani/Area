@@ -72,7 +72,8 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   private async check(workflow: Workflow): Promise<void> {
     const { trigger } = workflow.definition as { trigger: TriggerNode };
     const action = this.registry.action(trigger.service, trigger.action);
-    if (!action) return;
+    // Pushed triggers arrive through the webhook endpoint instead
+    if (!action?.execute) return;
 
     const checkedAt = new Date();
     // Never before the last edit: ticks while disabled, or of the old trigger, are not replayed
@@ -83,7 +84,7 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
       since,
     });
     for (const output of occurrences) {
-      const runId = await this.start(workflow, trigger.id, output);
+      const runId = await this.record(workflow, trigger.id, output);
       // After the commit, so a slow reaction never holds the transaction open
       if (runId) await this.engine.continueRun(runId, workflow, output);
     }
@@ -93,18 +94,20 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   /**
    * Records the occurrence and creates its run, unless the occurrence was already seen.
    * Returns the id of the new run, or undefined for an occurrence already seen.
+   * Also used by the webhook endpoint, with the provider's id as `externalEventId`.
    */
-  private start(
+  record(
     workflow: Workflow,
     triggerId: string,
     output: Output,
+    externalEventId = hash(output),
   ): Promise<string | undefined> {
     return this.dataSource.transaction(async (em) => {
       const inserted = await em
         .createQueryBuilder()
         .insert()
         .into(HookEvent)
-        .values({ workflowId: workflow.id, externalEventId: eventId(output) })
+        .values({ workflowId: workflow.id, externalEventId })
         .orIgnore()
         .returning('id')
         .execute();
@@ -135,7 +138,6 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   }
 }
 
-// shortcut: hashes the whole output (fine for the timer, whose output is the tick), use the provider's
-// id instead once a service publishes one (GitHub issue id...)
-const eventId = (output: Output) =>
+// Polled triggers have no provider id: the output identifies the occurrence (for the timer, the tick)
+const hash = (output: Output) =>
   createHash('sha256').update(JSON.stringify(output)).digest('hex');
