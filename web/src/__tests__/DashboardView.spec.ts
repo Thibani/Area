@@ -17,10 +17,19 @@ const workflow = {
   },
 }
 
-function serve(list: unknown[]) {
+const github = {
+  id: 'github',
+  name: 'GitHub',
+  description: '',
+  auth: 'none',
+  actions: [{ id: 'new_issue', name: 'New issue', description: '', params: [], publishes: [], webhook: true }],
+  reactions: [],
+}
+
+function serve(list: unknown[], services: unknown[] = []) {
   const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) => {
     const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }))
-    if (url.endsWith('/about.json')) return json({ version: 1, client: { host: '' }, server: { current_time: 0, services: [] } })
+    if (url.endsWith('/about.json')) return json({ version: 1, client: { host: '' }, server: { current_time: 0, services } })
     if (init?.method === 'DELETE') return Promise.resolve(new Response(null, { status: 204 }))
     if (init?.method === 'PATCH') return json({ ...workflow, ...(JSON.parse(init.body as string) as object) })
     return json(list)
@@ -43,6 +52,19 @@ describe('DashboardView', () => {
     serve([])
     const w = await mountDashboard()
     expect(w.text()).toContain('You have no AREA yet.')
+  })
+
+  it('shows the webhook URL only for triggers the service pushes', async () => {
+    const pushed = structuredClone(workflow)
+    Object.assign(pushed, { id: 'w2', name: 'Issues' })
+    Object.assign(pushed.definition.trigger, { service: 'github', action: 'new_issue', params: {} })
+    serve([structuredClone(workflow), pushed], [github])
+    const w = await mountDashboard()
+
+    const urls = w.findAll('input[readonly]').map((i) => (i.element as HTMLInputElement).value)
+    expect(urls).toHaveLength(1)
+    expect(urls[0]).toMatch(/\/hooks\/w2$/)
+    expect(w.get('label[for="w2-webhook"]').text()).toBe('Webhook URL')
   })
 
   it('lists workflows and disables one', async () => {

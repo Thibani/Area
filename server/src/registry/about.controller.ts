@@ -44,7 +44,8 @@ export class AboutController {
           name: s.name,
           description: s.description,
           auth: s.auth,
-          actions: s.actions.map(node),
+          // webhook: the service pushes events to POST /hooks/<workflow id> instead of being polled
+          actions: s.actions.map((a) => ({ ...node(a), webhook: !!a.receive })),
           reactions: s.reactions.map(node),
         })),
       },

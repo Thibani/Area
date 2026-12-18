@@ -68,7 +68,11 @@
     "confirmDelete": "Delete the workflow “{name}”? This cannot be undone.",
     "trigger": "When: {node}",
     "steps": "no reaction | 1 reaction | {n} reactions",
-    "deleteShort": "Delete"
+    "deleteShort": "Delete",
+    "webhook": "Webhook URL",
+    "webhookHint": "Paste it in the service's webhook settings, with the secret you gave the trigger.",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "notFound": {
     "title": "Page not found",

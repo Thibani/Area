@@ -68,7 +68,11 @@
     "confirmDelete": "Supprimer le workflow « {name} » ? Cette action est définitive.",
     "trigger": "Quand : {node}",
     "steps": "aucune réaction | 1 réaction | {n} réactions",
-    "deleteShort": "Supprimer"
+    "deleteShort": "Supprimer",
+    "webhook": "URL du webhook",
+    "webhookHint": "Collez-la dans les réglages webhook du service, avec le secret donné au déclencheur.",
+    "copy": "Copier",
+    "copied": "Copiée"
   },
   "notFound": {
     "title": "Page introuvable",
