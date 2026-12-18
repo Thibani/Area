@@ -1,8 +1,9 @@
 # ADR-0003: Workflow model and execution
 
-- **Date:** 2026-12-14
-- **Status:** Proposed
-- **Related:** [ADR-0002](0002-postgresql.md) (PostgreSQL), `docs/about-json.md` (registry)
+- **Date:** 2026-12-14, accepted 2026-12-18
+- **Status:** Accepted
+- **Related:** [ADR-0002](0002-postgresql.md) (PostgreSQL), `docs/about-json.md` (registry),
+  [workflow builder](../workflow-builder.md) (how the web edits this format)
 
 ## Why this deserves a record
 
@@ -18,6 +19,25 @@ passed from node to node. The engine must never evaluate user-provided code. Sin
 PostgreSQL, where the database enforces relations.
 
 ## Alternatives considered
+
+**Shape of a workflow and execution model**
+
+- **A linear chain with at most one final condition, run inside the server.** Exactly what the subject
+  asks for. A run is an ordered list of steps, so validation, the builder (a list) and the run history (a
+  list) stay simple.
+- **A canvas DAG engine** (any graph: parallel branches, branches that merge, several conditions). More
+  expressive, but the engine would need cycle detection, an execution order, and a rule for a node with
+  several parents when one of them fails; the clients would need a graph editor, hard to use on a phone and
+  hard to make accessible. No requirement of the subject needs it.
+- **An external engine** (n8n, Temporal, Node-RED). n8n and Node-RED are themselves an AREA: the subject
+  asks us to build that, not to wrap one. Temporal brings durable execution and retries, but adds a server,
+  workers and their own database to the stack, a tool nobody in the team knows, and we would still write the
+  registry, the save-time validation and the event dedup ourselves.
+- **Queue-based execution** (one job per node in BullMQ/Redis or RabbitMQ). Scales out and retries well,
+  but adds a broker to the stack and a second source of truth: after a crash, a job and its run row can
+  disagree. At our scale (a few workflows, timers counted in minutes) running in the server process with the
+  state in PostgreSQL is enough, and retries can be scheduled from the database
+  (`run_steps.next_attempt_at`, ENG-RETRY).
 
 **Storage**
 
@@ -75,11 +95,17 @@ PostgreSQL, where the database enforces relations.
 - **Execution** (#19): the engine walks the steps in order. Before a node runs, each `{{id.key}}` in its
   string params is replaced by the value published earlier in this run. The condition compares two strings
   (numbers for `greater_than` / `less_than`) and runs one branch. Each node's output is stored with the run
-  so later nodes and the run history can read it. If a referenced value is missing at runtime (absent,
+  so later nodes and the run history can read it. The engine runs **in the server process**: the hooks
+  scheduler (#24) calls it right after recording the occurrence, and all its state is in `runs` and
+  `run_steps`, with no broker. If a referenced value is missing at runtime (absent,
   `null` or `undefined`), the node fails with an error naming the reference and the run stops: incomplete
   data is never sent to a service.
 
 ## Consequences
+
+- Polls and runs are sequential: a slow reaction (a provider taking 10 s to answer) delays the next
+  workflows of the same poll. Accepted at MVP scale. If a poll no longer fits in its interval, move the
+  execution to a queue (alternative above) or run workflows concurrently.
 
 - PostgreSQL does not check the JSON: every write goes through the validator. Any code that writes
   `definition` without it is a bug.
