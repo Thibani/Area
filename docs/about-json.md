@@ -22,6 +22,7 @@ response and never hard-code the catalogue. Public endpoint, no authentication.
             "id": "new_message",
             "name": "New message",
             "description": "A message is posted in a channel",
+            "webhook": false,
             "params": [
               { "name": "channel_id", "type": "string", "description": "Channel to watch", "required": true }
             ],
@@ -52,6 +53,7 @@ response and never hard-code the catalogue. Public endpoint, no authentication.
 | node `.id` | string | Stable identifier, unique inside its service; a node is referenced as `service_id.node_id` |
 | node `.params[]` | `{ name, type, description, required }` | What the user fills in; `type` is `string`, `number` or `boolean` |
 | node `.publishes[]` | `{ name, type, description }` | Values the node produces, usable by later nodes through key paths |
+| action `.webhook` | boolean | `true`: the service pushes events to `POST /hooks/<workflow id>` (see `server/src/hooks/README.md`), so clients show that URL once the workflow is saved; `false`: the server polls it |
 
 Labels are in English; clients translate them on their side if needed.
 
@@ -68,7 +70,8 @@ Labels are in English; clients translate them on their side if needed.
 ## Adding a service
 
 1. Write its module exporting a `ServiceDef` (`server/src/registry/registry.types.ts`): actions and reactions
-   with their params, published keys and `execute()`.
+   with their params, published keys and `execute()` (an action pushed by its service has `receive()`
+   instead).
 2. Add it to `ALL_SERVICES` in `server/src/registry/services.ts`.
 
 It then appears in `/about.json` and is accepted by the workflow validation, with no other change.

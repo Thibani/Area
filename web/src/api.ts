@@ -33,6 +33,8 @@ export interface NodeInfo {
   description: string
   params: ParamSpec[]
   publishes: KeySpec[]
+  /** Actions only: the service pushes events to `/hooks/<workflow id>` */
+  webhook?: boolean
 }
 export interface ServiceInfo {
   id: string

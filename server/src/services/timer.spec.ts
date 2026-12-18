@@ -1,9 +1,11 @@
 import { RegistryService } from '../registry/registry.service';
+import type { ActionDef } from '../registry/registry.types';
 import { timerService } from './timer';
 
 const registry = new RegistryService([timerService]);
-const every = registry.action('timer', 'every_minutes')!;
-const at = registry.action('timer', 'at_datetime')!;
+// Both are polled triggers, so `execute` is defined
+const every = registry.action('timer', 'every_minutes') as Required<ActionDef>;
+const at = registry.action('timer', 'at_datetime') as Required<ActionDef>;
 const ctx = (since?: string) => ({
   userId: 'u',
   since: since ? new Date(since) : undefined,

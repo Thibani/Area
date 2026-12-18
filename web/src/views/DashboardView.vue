@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { api, ApiError, errorKey, type About, type Workflow } from '@/api'
+import { api, API_URL, ApiError, errorKey, type About, type Workflow } from '@/api'
 import { findNode } from '@/builder'
 import { useAuthStore } from '@/stores/auth'
 
@@ -35,6 +35,23 @@ onMounted(async () => {
 const triggerName = (w: Workflow) => {
   const { service, action } = w.definition.trigger
   return about.value ? (findNode(about.value, 'actions', service, action)?.name ?? `${service}.${action}`) : `${service}.${action}`
+}
+
+/** Where the service must push its events, for triggers it pushes (GitHub webhooks...) */
+const webhookUrl = (w: Workflow) => {
+  const { service, action } = w.definition.trigger
+  return about.value && findNode(about.value, 'actions', service, action)?.webhook ? `${API_URL}/hooks/${w.id}` : null
+}
+
+const copied = ref('')
+async function copy(w: Workflow, url: string) {
+  try {
+    await navigator.clipboard.writeText(url)
+    copied.value = w.id
+  } catch {
+    // No clipboard access (plain http on another host): select the URL so it can be copied by hand
+    ;(document.getElementById(`${w.id}-webhook`) as HTMLInputElement | null)?.select()
+  }
 }
 
 const reactionCount = (w: Workflow) =>
@@ -101,6 +118,24 @@ async function remove(w: Workflow) {
       <button type="button" class="btn btn-danger" :aria-label="t('dashboard.delete', { name: w.name })" @click="remove(w)">
         {{ t('dashboard.deleteShort') }}
       </button>
+      <div v-if="webhookUrl(w)" class="basis-full">
+        <label :for="`${w.id}-webhook`" class="label">{{ t('dashboard.webhook') }}</label>
+        <div class="flex gap-2">
+          <input
+            :id="`${w.id}-webhook`"
+            :value="webhookUrl(w)"
+            readonly
+            :aria-describedby="`${w.id}-webhook-hint`"
+            class="field font-mono text-xs"
+            @focus="($event.target as HTMLInputElement).select()"
+          />
+          <button type="button" class="btn btn-secondary shrink-0" @click="copy(w, webhookUrl(w)!)">
+            {{ copied === w.id ? t('dashboard.copied') : t('dashboard.copy') }}
+          </button>
+        </div>
+        <p :id="`${w.id}-webhook-hint`" class="hint">{{ t('dashboard.webhookHint') }}</p>
+        <p role="status" class="sr-only">{{ copied === w.id ? t('dashboard.copied') : '' }}</p>
+      </div>
     </li>
   </ul>
 </template>

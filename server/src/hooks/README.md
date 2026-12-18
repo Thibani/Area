@@ -7,11 +7,10 @@ hooks/
 ├── entities/
 │   └── hook-event.entity.ts    → table hook_events
 ├── hooks.module.ts
+├── hooks.controller.ts         → POST /hooks/:workflowId, where services push events
 ├── hooks.scheduler.ts          → polls the triggers of enabled workflows
 └── README.md
 ```
-
-The webhook endpoint (services that push events) is still to come with #24.
 
 ## The scheduler
 
@@ -25,7 +24,26 @@ The webhook endpoint (services that push events) is still to come with #24.
 
 A failing workflow (provider down…) is logged and skipped; the others still run. A poll still running when the next one is due makes the next one skip.
 
-The external id is, for now, the SHA-256 of the occurrence's output (for the timer: the tick time). Services that publish a provider id should use it instead.
+A polled trigger has no provider id: the external id is the SHA-256 of the occurrence's output (for the timer: the tick time).
+
+## Webhooks
+
+Some triggers are pushed by the service instead of polled. Such an action has `receive` instead of `execute` in the registry, and the service calls **`POST /hooks/:workflowId`**:
+
+1. the workflow must exist, be enabled and have a pushed trigger, otherwise `404` (the same answer in every case, so callers can't probe which workflows exist);
+2. `receive(params, request)` checks the request is authentic, with the service's signature on the **raw body** (the server keeps it: `rawBody: true` in `main.ts`). Not authentic: `401`;
+3. each occurrence it returns goes through the same `record()` as the scheduler, with the **provider's id** as the external id: the same dedup, the same run;
+4. the answer (`202`) is sent once the runs are stored; the engine walks them afterwards, since providers give up after a few seconds (GitHub: 10 s).
+
+There is no user token on this route (`@Public`): the signature is the authentication.
+
+### GitHub: new issue
+
+- The user picks a secret (16 characters or more) in the trigger's params, then in the repository: _Settings → Webhooks → Add webhook_, payload URL `<server>/hooks/<workflow id>`, content type `application/json`, the same secret, event _Issues_.
+- GitHub signs each delivery: `X-Hub-Signature-256` = HMAC-SHA256 of the raw body with the secret, compared in constant time.
+- Only `issues` events with action `opened` start a run; the rest (the `ping` sent when the webhook is created, edits, closes…) is answered `202` and ignored.
+- External id: the **issue id**, not the delivery id. An issue redelivered by GitHub, even after a restart, is refused by `hook_events` and runs once (tested in `test/webhooks.e2e-spec.ts`).
+- GitHub must reach the server: locally, go through a tunnel (smee.io, ngrok). With OAuth (#18), the server should create the webhook itself through the GitHub API.
 
 ## The table
 
@@ -85,6 +103,7 @@ Record the event **in the same transaction** as the creation of the run it start
 
 - **The event's data** (author, message text…): it goes into the run it starts, where it is needed. Not keeping it here avoids a second copy of personal data that would never be read.
 - **Polling state** (last check time): kept in the scheduler's memory, see above.
+- **Webhook secrets**: in the trigger's params, inside the workflow's definition.
 
 ## Constraints
 

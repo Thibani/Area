@@ -43,9 +43,26 @@ interface NodeDef {
   validate?(params: Params): string[];
 }
 
-/** Trigger: `execute` returns the new occurrences since the last check (polling, #24). */
+/** An occurrence pushed by a service, with the provider's own id to deduplicate it (#24). */
+export interface Occurrence {
+  id: string;
+  output: Output;
+}
+
+/** A request a service sent to `POST /hooks/:workflowId`. */
+export interface WebhookRequest {
+  headers: Record<string, string | string[] | undefined>;
+  /** Exact bytes received: signatures are computed on them, not on the parsed body */
+  rawBody: Buffer;
+  body: unknown;
+}
+
+/** Trigger: polled (`execute`) or pushed by the service (`receive`), #24. */
 export interface ActionDef extends NodeDef {
-  execute(params: Params, ctx: NodeContext): Promise<Output[]>;
+  /** Returns the new occurrences since the last check */
+  execute?(params: Params, ctx: NodeContext): Promise<Output[]>;
+  /** Returns the occurrences of a pushed request, or null when the request is not authentic */
+  receive?(params: Params, req: WebhookRequest): Occurrence[] | null;
 }
 
 /** Effect: `execute` performs it and returns its published values. */
