@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-class StorageService { 
+class StorageService {
   static const _serverUrlKey = 'server_url';
 
   Future<String?> getServerUrl() async {
