@@ -10,12 +10,12 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Not, IsNull, Repository } from 'typeorm';
-import { TokenCipher } from '../crypto/token-cipher';
 import { RegistryService } from '../registry/registry.service';
 import type { OAuthConfig, ServiceDef } from '../registry/registry.types';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
 import { Subscription } from './entities/subscription.entity';
 import { OAuthError, requestTokens, type TokenSet } from './oauth-client';
+import { TokenCryptoService } from './token-crypto.service';
 import type { TokenSource } from './token-source';
 
 /** The `state` sent to the provider: who started the connection, for which service. */
@@ -46,7 +46,7 @@ export class SubscriptionsService implements TokenSource {
     @InjectRepository(Subscription)
     private readonly subscriptions: Repository<Subscription>,
     private readonly registry: RegistryService,
-    private readonly cipher: TokenCipher,
+    private readonly cipher: TokenCryptoService,
     private readonly config: ConfigService,
   ) {
     // A key derived from JWT_SECRET, not JWT_SECRET itself: a `state` (which

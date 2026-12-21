@@ -9,6 +9,7 @@ import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { GoogleOIDCService } from './googleAuth/google-oidc.service';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly google: GoogleOIDCService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -67,6 +69,18 @@ export class AuthService {
     const accessToken = await this.jwt.signAsync({ sub: user.id });
 
     return { accessToken };
+  }
+
+  async loginWithGoogle(code: string) {
+    const { subject, email } = await this.google.identify(code);
+
+    let user = await this.users.findByIdentity('google', subject);
+    if (!user) {
+      user = await this.users.createWithIdentity(email, 'google', subject);
+      await this.users.confirmEmail(user.id);
+    }
+
+    return { accessToken: await this.jwt.signAsync({ sub: user.id }) };
   }
 
   async me(userId: string) {

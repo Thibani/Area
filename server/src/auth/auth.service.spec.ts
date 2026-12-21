@@ -1,10 +1,15 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
+import { GoogleOIDCService } from './googleAuth/google-oidc.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -16,9 +21,13 @@ describe('AuthService', () => {
     findById: jest.fn(),
     confirmEmail: jest.fn(),
     remove: jest.fn(),
+    findByIdentity: jest.fn(),
+    createWithIdentity: jest.fn(),
   };
 
   const mail = { sendConfirmation: jest.fn() };
+
+  const google = { identify: jest.fn() };
 
   const config = {
     get: (key: string) =>
@@ -36,6 +45,7 @@ describe('AuthService', () => {
         { provide: UsersService, useValue: users },
         { provide: MailService, useValue: mail },
         { provide: ConfigService, useValue: config },
+        { provide: GoogleOIDCService, useValue: google },
       ],
     }).compile();
 
@@ -114,5 +124,57 @@ describe('AuthService', () => {
     });
 
     expect(result.accessToken).toBeDefined();
+  });
+
+  describe('loginWithGoogle', () => {
+    beforeEach(() => {
+      google.identify.mockResolvedValue({
+        subject: 'google-42',
+        email: 'test@example.com',
+      });
+    });
+
+    it('logs in the user already linked to this Google account', async () => {
+      users.findByIdentity.mockResolvedValue(user);
+
+      const result = await service.loginWithGoogle('code');
+
+      expect(result.accessToken).toBeDefined();
+      expect(users.findByIdentity).toHaveBeenCalledWith('google', 'google-42');
+      expect(users.createWithIdentity).not.toHaveBeenCalled();
+    });
+
+    it('creates a confirmed account on the first visit', async () => {
+      users.findByIdentity.mockResolvedValue(null);
+      users.createWithIdentity.mockResolvedValue(user);
+
+      const result = await service.loginWithGoogle('code');
+
+      expect(result.accessToken).toBeDefined();
+      expect(users.createWithIdentity).toHaveBeenCalledWith(
+        'test@example.com',
+        'google',
+        'google-42',
+      );
+      expect(users.confirmEmail).toHaveBeenCalledWith('1');
+    });
+
+    it('does not take over an account that has the same email', async () => {
+      users.findByIdentity.mockResolvedValue(null);
+      users.createWithIdentity.mockRejectedValue(new ConflictException());
+
+      await expect(service.loginWithGoogle('code')).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    it('fails when Google does not confirm who the user is', async () => {
+      google.identify.mockRejectedValue(new UnauthorizedException());
+
+      await expect(service.loginWithGoogle('code')).rejects.toThrow(
+        UnauthorizedException,
+      );
+      expect(users.findByIdentity).not.toHaveBeenCalled();
+    });
   });
 });

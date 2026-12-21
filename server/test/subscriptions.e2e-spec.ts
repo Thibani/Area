@@ -219,7 +219,7 @@ describe('Subscriptions (e2e)', () => {
       >('SELECT access_token, refresh_token FROM subscriptions');
       expect(row.access_token).not.toContain('acme-access-1');
       expect(row.refresh_token).not.toContain('acme-refresh-1');
-      expect(row.access_token).toMatch(/^k1:/);
+      expect(row.access_token.split('.')).toHaveLength(4);
       expect(await subscriptions.accessToken(user.id, 'acme')).toBe(
         'acme-access-1',
       );

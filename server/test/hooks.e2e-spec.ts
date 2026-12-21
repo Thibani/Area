@@ -5,6 +5,10 @@ import { AppModule } from '../src/app.module';
 import { EngineService } from '../src/engine/engine.service';
 import { HooksScheduler } from '../src/hooks/hooks.scheduler';
 import { RegistryService } from '../src/registry/registry.service';
+import {
+  TOKEN_SOURCE,
+  type TokenSource,
+} from '../src/subscriptions/token-source';
 import { RunStep } from '../src/runs/entities/run-step.entity';
 import { Run } from '../src/runs/entities/run.entity';
 import { User } from '../src/users/entities/user.entity';
@@ -95,6 +99,7 @@ describe('Hooks scheduler (e2e)', () => {
       app.get(RegistryService),
       dataSource,
       app.get(EngineService),
+      app.get<TokenSource>(TOKEN_SOURCE),
     ).poll();
     expect(await runs()).toHaveLength(1);
   });

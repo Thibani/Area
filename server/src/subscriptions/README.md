@@ -14,10 +14,11 @@ subscriptions/
 ├── subscriptions.refresher.ts     → refreshes tokens before they expire
 ├── subscriptions.service.ts
 ├── token-source.ts                → what the engine and the hooks depend on
+├── token-crypto.service.ts        → encrypts / decrypts the tokens
 └── README.md
 ```
 
-Tokens are encrypted with `TokenCipher` (`src/crypto/`, AES-256-GCM, key `TOKEN_ENC_KEY`).
+Tokens are encrypted with `TokenCryptoService` (AES-256-GCM, key `TOKEN_ENC_KEY`, see [Token encryption](#token-encryption)).
 
 > Not to be confused with `user_identities` (`users/`): an identity only says **who** a user is at sign-in (OIDC) and holds no token. A subscription lets the product **act** on a service for them. A user can sign in with a password and still subscribe to Gmail, or sign in with Google and never subscribe to it.
 
@@ -58,7 +59,7 @@ The id of the service in the registry, exactly as in `/about.json` (`discord`, `
 
 The OAuth access token the engine sends to the provider's API.
 
-- **Stored encrypted, never in clear** (SEC-CRYPTO). The database does not enforce it: the code that writes tokens must encrypt them, and decrypt them when the engine needs them. A stolen database then reveals no usable token.
+- **Stored encrypted, never in clear** (SEC-CRYPTO). The database does not enforce it: the code that writes tokens must encrypt them with `TokenCryptoService.encrypt()`, and decrypt them with `decrypt()` when the engine needs them (see [Token encryption](#token-encryption)). A stolen database then reveals no usable token.
 - **Never loaded by default** (`select: false`): it cannot leak into an API response, even if a controller returns the entity as is. Load it explicitly only where the engine needs it (`addSelect('subscription.accessToken')` in a query builder).
 - `text` and not `varchar(n)`: token lengths vary by provider, and an encrypted value is longer than the original.
 
@@ -151,7 +152,7 @@ Without the credentials, `/connect` answers `503` and the rest of the server wor
 
 ### What a database dump shows
 
-Only ciphertext: `k1:<iv>:<tag>:<data>` in base64. Without `TOKEN_ENC_KEY`, which lives only in the environment, no token can be read. GCM detects any change of the stored value, and the `k1` prefix (key id) allows a key rotation: set a new key with `TOKEN_ENC_KEY_ID=k2` and keep the old one in `TOKEN_ENC_OLD_KEYS=k1:<key>` until every token has been rewritten.
+Only ciphertext: `<key id>.<iv>.<tag>.<data>` (see [Token encryption](#token-encryption)). Without `TOKEN_ENC_KEY`, which lives only in the environment, no token can be read, and GCM detects any change of the stored value. A test checks that no token appears in clear in the table.
 
 ## Using it from another module
 
@@ -172,3 +173,18 @@ export class SomeService {
 ## Changing the schema
 
 Through migrations only (see the root `README.md`, _Database migrations_): edit `entities/subscription.entity.ts`, run `npm run migration:generate -- src/database/migrations/<Name>`, read the generated file, then commit the entity and the migration together.
+
+## Token encryption
+
+`TokenCryptoService` (exported by this module) encrypts `access_token` and `refresh_token` with **AES-256-GCM** (`node:crypto`):
+
+```ts
+subscription.accessToken = crypto.encrypt(tokens.access_token); // before saving
+const token = crypto.decrypt(subscription.accessToken);           // when the engine needs it
+```
+
+- **Key:** `TOKEN_ENC_KEY`, 64 hex characters (`openssl rand -hex 32`), from the environment only: never in the code, the repository or the database. The server refuses to start without a valid one. Docker Compose has a development default; set your own in `.env` anywhere else.
+- **Stored value:** `<key id>.<iv>.<auth tag>.<ciphertext>`, in base64url. A fresh random IV for every value, so the same token never gives the same value twice.
+- **Tampering:** GCM authenticates the value. One changed character and `decrypt()` throws instead of returning a wrong token.
+- **Key id:** the first 8 hex characters of the SHA-256 of the key. It says which key encrypted a value, so rotation can be added later (#39). Today a value encrypted with another key is refused with a clear error; changing `TOKEN_ENC_KEY` means users reconnect their services.
+
