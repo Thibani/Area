@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
+import '../l10n/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -30,7 +31,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Server address')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.serverAddressTitle)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -39,8 +40,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'Server address input',
               child: TextField(
                 controller: _controller,
-                decoration: const InputDecoration(
-                  labelText: 'Server URL',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.serverAddressLabel,
                   hintText: 'http://192.168.1.1:8080',
                 ),
               ),
@@ -50,7 +51,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'Save server address',
               child: ElevatedButton(
                 onPressed: _save,
-                child: const Text('Save'),
+                child: Text(AppLocalizations.of(context)!.saveButton),
               ),
             ),
           ],
