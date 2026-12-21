@@ -1,7 +1,12 @@
 import { validateEnv } from './env.validation';
 
 describe('validateEnv', () => {
-  const env = { JWT_SECRET: 'a', JWT_EMAIL_SECRET: 'b', WEB_URL: 'http://web' };
+  const env = {
+    JWT_SECRET: 'a',
+    JWT_EMAIL_SECRET: 'b',
+    WEB_URL: 'http://web',
+    TOKEN_ENC_KEY: 'k',
+  };
 
   it('accepts a complete environment', () => {
     expect(validateEnv(env)).toBe(env);

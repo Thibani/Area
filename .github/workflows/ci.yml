@@ -47,6 +47,8 @@ jobs:
           JWT_SECRET: ci-access-secret
           JWT_EMAIL_SECRET: ci-email-secret
           WEB_URL: http://localhost:8081
+          # base64 of "ci-only-token-key-not-a-secret!!": test key, never used outside CI
+          TOKEN_ENC_KEY: Y2ktb25seS10b2tlbi1rZXktbm90LWEtc2VjcmV0ISE=
       - run: npm run build
 
   web:

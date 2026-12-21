@@ -1,5 +1,11 @@
 /** Settings the server cannot run without (see .env.example). */
-const REQUIRED = ['JWT_SECRET', 'JWT_EMAIL_SECRET', 'WEB_URL'];
+const REQUIRED = [
+  'JWT_SECRET',
+  'JWT_EMAIL_SECRET',
+  'WEB_URL',
+  // Encrypts the OAuth tokens stored in the database (SEC-CRYPTO)
+  'TOKEN_ENC_KEY',
+];
 
 /**
  * Checks the environment at startup (ConfigModule `validate`): a missing secret stops the server
