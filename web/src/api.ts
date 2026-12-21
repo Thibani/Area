@@ -83,6 +83,15 @@ export interface NewWorkflow {
   definition: WorkflowDefinition
 }
 
+/** A connected account (GET /subscriptions), never with its tokens */
+export interface Subscription {
+  service: string
+  /** expired: the user must connect the service again */
+  status: 'active' | 'expired'
+  scope: string | null
+  connectedAt: string
+}
+
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 /** A saved workflow, as returned by the server. */
@@ -130,6 +139,12 @@ export const api = {
     request<void>(`/auth/confirm?token=${encodeURIComponent(token)}`),
   me: (token: string) => request<User>('/auth/me', {}, token),
   about: () => request<About>('/about.json'),
+  subscriptions: (token: string | null) => request<Subscription[]>('/subscriptions', {}, token),
+  /** The provider's page to send the browser to */
+  connectService: (id: string, token: string | null) =>
+    request<{ url: string }>(`/services/${encodeURIComponent(id)}/connect`, {}, token),
+  disconnectService: (id: string, token: string | null) =>
+    request<void>(`/subscriptions/${encodeURIComponent(id)}`, { method: 'DELETE' }, token),
   createWorkflow: (body: NewWorkflow, token: string | null) =>
     request<Workflow>('/workflows', { method: 'POST', body: JSON.stringify(body) }, token),
   listWorkflows: (token: string | null) => request<Workflow[]>('/workflows', {}, token),
