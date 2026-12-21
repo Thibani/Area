@@ -42,7 +42,7 @@ describe('SettingsView', () => {
 
   it('starts the Google link with a one-time key', async () => {
     serve([])
-    const assign = vi.fn()
+    const assign = vi.fn<(url: string) => void>()
     vi.stubGlobal('location', { ...location, assign })
     const wrapper = await open()
     await wrapper.get('button').trigger('click')
