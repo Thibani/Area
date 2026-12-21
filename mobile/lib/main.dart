@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/settings_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/storage_service.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(const AreaApp());
@@ -17,6 +18,7 @@ class AreaApp extends StatelessWidget {
       routes: {
         '/settings': (_) => const SettingsScreen(),
         '/login': (_) => const LoginScreen(),
+        '/home': (_) => const HomeScreen(),
       },
       home: const AppRouter(),
     );
