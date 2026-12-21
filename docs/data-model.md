@@ -176,7 +176,7 @@ A user signs in with a local password, with external identities, or both:
 1. **Local sign-up**: a `users` row with an Argon2id `password_hash`.
 2. **First OIDC sign-in**: the provider's ID token is verified, then `(provider, sub)` is looked up in `user_identities`. Not found: a user (no password) and their identity are created in one transaction.
 3. **Next OIDC sign-ins**: the same lookup finds the user.
-4. **Linking another provider** (from the settings, signed in): a new `user_identities` row pointing to the same user.
+4. **Linking another provider** (signed in, Settings page: "Link my Google account"): a new `user_identities` row pointing to the same user. The Google redirect cannot carry the bearer token, so `POST /auth/google/link` hands out a one-time key (10 min) that the browser passes to `GET /auth/google?link=<key>`. A Google account already linked to someone else is refused. Unlinking is on the same page (`DELETE /auth/identities/google`).
 
 Users are never matched by email across providers: an email can change or be unverified, so matching on it would let someone take over an account. Unlinking the last way to sign in is refused. Details: `server/src/users/README.md`.
 
