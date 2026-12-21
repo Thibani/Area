@@ -90,7 +90,9 @@ describe('EngineService', () => {
   beforeEach(() => {
     sent.length = 0;
     store = new InMemoryRunStore();
-    engine = new EngineService(new RegistryService([chat]), store);
+    engine = new EngineService(new RegistryService([chat]), store, {
+      tokenFor: () => Promise.resolve(undefined),
+    });
   });
 
   it('runs trigger + 2 reactions + condition, and records every node', async () => {

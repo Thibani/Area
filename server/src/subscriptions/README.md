@@ -4,11 +4,20 @@ A subscription is a user's **connected account on an `oauth2` service** of the r
 
 ```
 subscriptions/
+├── dto/
+│   └── subscription-response.dto.ts
 ├── entities/
-│   └── subscription.entity.ts    → table subscriptions
+│   └── subscription.entity.ts     → table subscriptions
+├── oauth-client.ts                → calls to a provider's token endpoint
+├── subscriptions.controller.ts    → connect, callback, list, unsubscribe
 ├── subscriptions.module.ts
+├── subscriptions.refresher.ts     → refreshes tokens before they expire
+├── subscriptions.service.ts
+├── token-source.ts                → what the engine and the hooks depend on
 └── README.md
 ```
+
+Tokens are encrypted with `TokenCipher` (`src/crypto/`, AES-256-GCM, key `TOKEN_ENC_KEY`).
 
 > Not to be confused with `user_identities` (`users/`): an identity only says **who** a user is at sign-in (OIDC) and holds no token. A subscription lets the product **act** on a service for them. A user can sign in with a password and still subscribe to Gmail, or sign in with Google and never subscribe to it.
 
@@ -96,20 +105,67 @@ Filled by TypeORM: when the account was connected, and when the row last changed
 
 Named constraints show up by name in PostgreSQL errors (e.g. `duplicate key value violates unique constraint "UQ_subscriptions_user_service"`), so the code can recognize them and answer with a clear `409 Conflict`.
 
+## API
+
+| Route                            | Auth                           | Does                                                                                                               |
+| -------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `GET /services/:id/connect`      | JWT                            | Returns `{ url }`: the provider page to send the browser to                                                        |
+| `GET /services/:id/callback`     | public (the provider calls it) | Exchanges the code for tokens, stores them, redirects to `<WEB_URL>/services?connected=<id>` or `?error=<message>` |
+| `GET /subscriptions`             | JWT                            | The user's connected services: `service`, `status`, `scope`, `connectedAt`. Never a token                          |
+| `DELETE /subscriptions/:service` | JWT                            | Revokes the token at the provider when it can, deletes it. `204`, or `404` if not connected                        |
+
+`/connect` answers with a URL instead of redirecting because a browser redirect cannot carry the bearer token: the client asks for the URL with its JWT, then sends the browser there.
+
+## Adding an OAuth2 service
+
+1. In its `ServiceDef`: `auth: 'oauth2'` and `oauth: { authorizeUrl, tokenUrl, scopes, revoke? }` (see `services/github.ts`).
+2. Create an OAuth app at the provider with the callback URL `<SERVER_URL>/services/<id>/callback`.
+3. Put its credentials in `.env`: `<ID>_CLIENT_ID` and `<ID>_CLIENT_SECRET` (e.g. `GITHUB_CLIENT_ID`).
+
+Without the credentials, `/connect` answers `503` and the rest of the server works normally.
+
+## Token lifecycle
+
+```
+            connect                      before expiry                refused
+ (none) ───────────────► active ◄──────────────────────┐ active ─────────────────► expired
+                           │      refresh (job/on use) │                              │
+                           │ unsubscribe / user deleted                               │ connect again
+                           ▼                                                          ▼
+                        (deleted, revoked at the provider)                          active
+```
+
+| Step        | What happens                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connect** | `GET /services/:id/connect` signs a `state` (user + service, 10 minutes) and returns the provider URL. The user grants access at the provider, which redirects to `/services/:id/callback` with a `code`. The server checks the `state`, exchanges the code (with the client secret, server side only), and stores the tokens **encrypted**, with `token_expires_at` and `scope`, `status = 'active'`. Connecting the same service again replaces the tokens of the same row. |
+| **Use**     | The engine (reactions) and the hooks scheduler (polled triggers) ask the `TokenSource` for a token: `tokenFor(userId, service)`. It loads the encrypted token (never loaded by default), refreshes it first if it expires within a minute, decrypts it, and the node gets it as `NodeContext.accessToken`. A service without OAuth gets `undefined`.                                                                                                                          |
+| **Refresh** | Every minute, `SubscriptionsRefresher` refreshes the active tokens expiring within 5 minutes, with their refresh token: hooks find a valid token with every client closed. The provider may send a new refresh token; otherwise the current one is kept.                                                                                                                                                                                                                      |
+| **Expire**  | If the provider **refuses** the refresh (revoked or expired refresh token), `status = 'expired'`: nodes of that service fail with "connect the service again" until the user does. If the provider is only **unreachable** (network error, 5xx, 429), nothing changes and the next attempt retries. A token without expiry (GitHub OAuth Apps) is never refreshed.                                                                                                            |
+| **Revoke**  | `DELETE /subscriptions/:service` revokes the token at the provider when the service offers it (`oauth.revoke`), then deletes the row. A failed revocation is logged and the row is deleted anyway: the token must not stay here, and the user can still revoke it from the provider's settings. Deleting the user deletes their subscriptions (cascade).                                                                                                                      |
+
+### Why the `state` is safe
+
+- It is a JWT signed with a key **derived** from `JWT_SECRET` (HMAC with a fixed label), not with `JWT_SECRET` itself: it travels through the provider's URLs, so it must never be usable as a login token. A test checks it.
+- It names the user and the service: a callback cannot store tokens for another user (CSRF on the callback), nor for another service.
+- It expires after 10 minutes.
+
+### What a database dump shows
+
+Only ciphertext: `k1:<iv>:<tag>:<data>` in base64. Without `TOKEN_ENC_KEY`, which lives only in the environment, no token can be read. GCM detects any change of the stored value, and the `k1` prefix (key id) allows a key rotation: set a new key with `TOKEN_ENC_KEY_ID=k2` and keep the old one in `TOKEN_ENC_OLD_KEYS=k1:<key>` until every token has been rewritten.
+
 ## Using it from another module
 
-`SubscriptionsModule` exports the TypeORM repository for now; a `SubscriptionsService` will wrap it (connect, refresh, decrypt for the engine), and other modules will then go through the service instead.
+Import `SubscriptionsModule` and inject the `TokenSource` (the engine and the hooks do so), or `SubscriptionsService` for anything else:
 
 ```ts
-@Module({ imports: [SubscriptionsModule] })
-export class OAuthModule {}
-
 @Injectable()
-export class OAuthService {
-  constructor(
-    @InjectRepository(Subscription)
-    private readonly subscriptions: Repository<Subscription>,
-  ) {}
+export class SomeService {
+  constructor(@Inject(TOKEN_SOURCE) private readonly tokens: TokenSource) {}
+
+  async callProvider(userId: string) {
+    const token = await this.tokens.tokenFor(userId, 'github');
+    // ...
+  }
 }
 ```
 

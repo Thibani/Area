@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  Inject,
   Injectable,
   Logger,
   OnApplicationBootstrap,
@@ -10,6 +11,7 @@ import { EngineService } from '../engine/engine.service';
 import { RegistryService } from '../registry/registry.service';
 import type { Output } from '../registry/registry.types';
 import { RunStep } from '../runs/entities/run-step.entity';
+import { TOKEN_SOURCE, type TokenSource } from '../subscriptions/token-source';
 import { Run } from '../runs/entities/run.entity';
 import { Workflow } from '../workflows/entities/workflow.entity';
 import type { TriggerNode } from '../workflows/workflow.types';
@@ -35,6 +37,7 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly registry: RegistryService,
     private readonly dataSource: DataSource,
     private readonly engine: EngineService,
+    @Inject(TOKEN_SOURCE) private readonly tokens: TokenSource,
   ) {}
 
   onApplicationBootstrap() {
@@ -81,6 +84,8 @@ export class HooksScheduler implements OnApplicationBootstrap, OnModuleDestroy {
     const since = last && last > workflow.updatedAt ? last : workflow.updatedAt;
     const occurrences = await action.execute(trigger.params, {
       userId: workflow.userId,
+      // The user's token for this service (#18), refreshed if needed
+      accessToken: await this.tokens.tokenFor(workflow.userId, trigger.service),
       since,
     });
     for (const output of occurrences) {
