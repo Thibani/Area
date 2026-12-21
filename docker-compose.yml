@@ -27,6 +27,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me}
       JWT_EMAIL_SECRET: ${JWT_EMAIL_SECRET:-dev-only-email-secret-change-me}
       WEB_URL: ${WEB_URL:-http://localhost:8081}
+      TOKEN_ENC_KEY: ${TOKEN_ENC_KEY:-00000000000000000000000000000000000000000000000000000000deadbeef}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
     ports:
