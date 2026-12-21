@@ -15,7 +15,8 @@
     "dashboard": "My AREAs",
     "login": "Log in",
     "register": "Sign up",
-    "logout": "Log out"
+    "logout": "Log out",
+    "settings": "Settings"
   },
   "home": {
     "title": "Automate your services",
@@ -45,7 +46,7 @@
     "or": "or",
     "google": "Continue with Google",
     "signingIn": "Signing you in…",
-    "googleFailed": "Google sign-in failed. If this email already has an account, log in with your password.",
+    "googleFailed": "Google sign-in failed.",
     "loginTitle": "Log in",
     "loginSubmit": "Log in",
     "noAccount": "No account yet?",
@@ -56,7 +57,10 @@
     "confirmTitle": "Email confirmation",
     "confirming": "Confirming your email…",
     "confirmed": "Your email is confirmed. You can now log in.",
-    "confirmFailed": "This confirmation link is invalid or has expired."
+    "confirmFailed": "This confirmation link is invalid or has expired.",
+    "googleEmailTaken": "This email already has an account: log in with your password, then link Google in your settings.",
+    "googleAlreadyLinked": "This Google account is already linked to another account.",
+    "googleLinked": "Your Google account is linked: you can now log in with Google."
   },
   "dashboard": {
     "title": "My AREAs",
@@ -123,5 +127,15 @@
     "json": "Show the definition sent to the server",
     "lede": "A trigger starts the workflow; the reactions run one after the other. End with a condition to choose between two paths.",
     "noReactions": "No service offers a reaction yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "signIn": "Sign-in methods",
+    "notLinked": "Not linked",
+    "linkedSince": "Linked since {date}",
+    "link": "Link my Google account",
+    "unlink": "Unlink",
+    "lastSignIn": "Google is the only way to sign in to this account, so it cannot be unlinked."
   }
 }

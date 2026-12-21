@@ -55,6 +55,7 @@ const link =
         <RouterLink to="/" :class="link">{{ t('nav.home') }}</RouterLink>
         <template v-if="auth.isAuthenticated">
           <RouterLink to="/dashboard" :class="link">{{ t('nav.dashboard') }}</RouterLink>
+          <RouterLink to="/settings" :class="link">{{ t('nav.settings') }}</RouterLink>
           <button type="button" :class="link" @click="logout">{{ t('nav.logout') }}</button>
         </template>
         <template v-else>

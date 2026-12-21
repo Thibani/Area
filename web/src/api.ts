@@ -11,6 +11,11 @@ export interface User {
   id: string
   email: string
 }
+/** An external account linked to the user (GET /auth/identities) */
+export interface Identity {
+  provider: string
+  createdAt: string
+}
 
 // Discovery (GET /about.json, server docs/about-json.md) and workflow format (server docs/adr/0003-workflow-engine.md).
 // shortcut: hand-typed like the auth contract, switch to generated types with the rest.
@@ -129,6 +134,11 @@ export const api = {
   confirmEmail: (token: string) =>
     request<void>(`/auth/confirm?token=${encodeURIComponent(token)}`),
   me: (token: string) => request<User>('/auth/me', {}, token),
+  /** One-time key to open `/auth/google?link=<key>`: links a Google account to the signed-in user */
+  googleLink: (token: string | null) => request<{ link: string }>('/auth/google/link', { method: 'POST' }, token),
+  identities: (token: string | null) => request<Identity[]>('/auth/identities', {}, token),
+  unlinkIdentity: (provider: string, token: string | null) =>
+    request<void>(`/auth/identities/${encodeURIComponent(provider)}`, { method: 'DELETE' }, token),
   about: () => request<About>('/about.json'),
   createWorkflow: (body: NewWorkflow, token: string | null) =>
     request<Workflow>('/workflows', { method: 'POST', body: JSON.stringify(body) }, token),
