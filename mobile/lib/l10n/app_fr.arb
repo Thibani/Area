@@ -1,0 +1,14 @@
+{
+    "@@locale": "fr", 
+    "loginTitle": "Connexion",
+    "emailLabel": "Email",
+    "passwordLabel": "Mot de passe",
+    "loginButton": "Se connecter",
+    "googleButton": "Continuer avec Google",
+    "serverAddressLabel": "Adresse du serveur",
+    "saveButton": "Enregistrer",
+    "serverAddressTitle": "Adresse du serveur",
+    "invalidCredentials": "Email ou mot de passe incorrect",
+    "googleFailed": "Connexion Google échouée",
+    "emailTaken": "Cet email a déjà un compte : connectez-vous avec votre mot de passe"
+}

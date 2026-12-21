@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
+import '../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Login")),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.loginTitle)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -67,14 +68,14 @@ class _LoginScreenState extends State<LoginScreen> {
               label: 'Email input',
               child: TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.emailLabel),
               ),
             ),
             Semantics(
               label: 'Password input',
               child: TextField(
                 controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.passwordLabel),
                 obscureText: true,
               ),
             ),
@@ -82,14 +83,14 @@ class _LoginScreenState extends State<LoginScreen> {
               label: 'Login button',
               child: ElevatedButton(
                 onPressed: _login,
-                child: const Text('Login'),
+                child: Text(AppLocalizations.of(context)!.loginButton),
               ),
             ),
             Semantics(
               label: 'Google login',
               child: OutlinedButton(
                 onPressed: _loginWithGoogle,
-                child: const Text('Continue with Google'),
+                child: Text(AppLocalizations.of(context)!.googleButton),
               ),
             ),
             if (_error != null)

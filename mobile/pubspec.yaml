@@ -30,5 +30,5 @@ dev_dependencies:
 
 # Config flutter (icones, assets, polices...)
 flutter:
-
   uses-material-design: true
+  generate: true
