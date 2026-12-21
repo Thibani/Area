@@ -78,6 +78,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Caches Gradle's downloads between runs: without it every run fetches the
+      # Kotlin and Android plugins from Maven Central, which often answers
+      # 429 Too Many Requests to GitHub's shared runners
+      - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.44.0 # keep in sync with mobile/Dockerfile
@@ -92,4 +96,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # No .env on purpose: the stack must start from a fresh clone (#74)
-      - run: docker compose config --quiet && docker compose build
+      - run: docker compose config --quiet
+      # The mobile image downloads Gradle plugins from Maven Central, which can
+      # answer 429 Too Many Requests: retry once after a pause. Layers that
+      # already built are reused, so only the failed step runs again.
+      - run: docker compose build || { sleep 60 && docker compose build; }

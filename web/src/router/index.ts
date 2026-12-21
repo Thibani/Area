@@ -50,6 +50,12 @@ export const routes = [
     meta: { title: 'builder.title', requiresAuth: true },
   },
   {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('@/views/SettingsView.vue'),
+    meta: { title: 'settings.title', requiresAuth: true },
+  },
+  {
     path: '/auth/callback',
     name: 'auth-callback',
     component: () => import('@/views/AuthCallbackView.vue'),

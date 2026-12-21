@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 
@@ -35,6 +36,25 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _loginWithGoogle() async {
+    try {
+      final token = await ApiService().loginWithGoogle();
+      await StorageService().saveToken(token);
+      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+    } on PlatformException catch (e) {
+      // The user closed the browser: not an error
+      if (e.code != 'CANCELED') {
+        setState(() => _error = 'Google sign-in failed');
+      }
+    } on GoogleLoginError catch (e) {
+      setState(() => _error = e.code == 'email_taken'
+          ? 'This email already has an account: sign in with your password'
+          : 'Google sign-in failed');
+    } catch (e) {
+      setState(() => _error = 'Google sign-in failed');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,6 +75,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ElevatedButton(
               onPressed: _login,
               child: const Text('Login'),
+            ),
+            OutlinedButton(
+              onPressed: _loginWithGoogle,
+              child: const Text('Continue with Google'),
             ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.red)),

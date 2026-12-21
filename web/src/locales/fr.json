@@ -16,7 +16,8 @@
     "login": "Connexion",
     "register": "Inscription",
     "logout": "Déconnexion",
-    "services": "Services"
+    "services": "Services",
+    "settings": "Paramètres"
   },
   "home": {
     "title": "Automatisez vos services",
@@ -46,7 +47,7 @@
     "or": "ou",
     "google": "Continuer avec Google",
     "signingIn": "Connexion en cours…",
-    "googleFailed": "La connexion avec Google a échoué. Si cet email a déjà un compte, connectez-vous avec votre mot de passe.",
+    "googleFailed": "La connexion avec Google a échoué.",
     "loginTitle": "Connexion",
     "loginSubmit": "Se connecter",
     "noAccount": "Pas encore de compte ?",
@@ -57,7 +58,10 @@
     "confirmTitle": "Confirmation de l'e-mail",
     "confirming": "Confirmation de votre e-mail…",
     "confirmed": "Votre e-mail est confirmé. Vous pouvez maintenant vous connecter.",
-    "confirmFailed": "Ce lien de confirmation est invalide ou a expiré."
+    "confirmFailed": "Ce lien de confirmation est invalide ou a expiré.",
+    "googleEmailTaken": "Cet e-mail a déjà un compte : connectez-vous avec votre mot de passe, puis liez Google dans vos paramètres.",
+    "googleAlreadyLinked": "Ce compte Google est déjà lié à un autre compte.",
+    "googleLinked": "Votre compte Google est lié : vous pouvez maintenant vous connecter avec Google."
   },
   "dashboard": {
     "title": "Mes AREA",
@@ -144,5 +148,14 @@
     "disconnected": "{name} est déconnecté.",
     "connectFailed": "La connexion a échoué : {reason}",
     "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Contactez l'administrateur."
-  }
+  "settings": {
+    "title": "Paramètres",
+    "account": "Compte",
+    "signIn": "Moyens de connexion",
+    "notLinked": "Non lié",
+    "linkedSince": "Lié depuis le {date}",
+    "link": "Lier mon compte Google",
+    "unlink": "Délier",
+    "lastSignIn": "Google est le seul moyen de vous connecter à ce compte : il ne peut pas être délié."
+  },
 }
