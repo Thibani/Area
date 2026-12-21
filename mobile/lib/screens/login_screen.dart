@@ -63,22 +63,34 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            TextField(
-              controller: _emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
+            Semantics(
+              label: 'Email input',
+              child: TextField(
+                controller: _emailController,
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
             ),
-            TextField(
-              controller: _passwordController,
-              decoration: const InputDecoration(labelText: 'Password'),
-              obscureText: true,
+            Semantics(
+              label: 'Password input',
+              child: TextField(
+                controller: _passwordController,
+                decoration: const InputDecoration(labelText: 'Password'),
+                obscureText: true,
+              ),
             ),
-            ElevatedButton(
-              onPressed: _login,
-              child: const Text('Login'),
+            Semantics(
+              label: 'Login button',
+              child: ElevatedButton(
+                onPressed: _login,
+                child: const Text('Login'),
+              ),
             ),
-            OutlinedButton(
-              onPressed: _loginWithGoogle,
-              child: const Text('Continue with Google'),
+            Semantics(
+              label: 'Google login',
+              child: OutlinedButton(
+                onPressed: _loginWithGoogle,
+                child: const Text('Continue with Google'),
+              ),
             ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.red)),
