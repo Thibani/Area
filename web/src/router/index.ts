@@ -44,6 +44,12 @@ export const routes = [
     meta: { title: 'builder.title', requiresAuth: true },
   },
   {
+    path: '/auth/callback',
+    name: 'auth-callback',
+    component: () => import('@/views/AuthCallbackView.vue'),
+    meta: { title: 'auth.loginTitle' },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
