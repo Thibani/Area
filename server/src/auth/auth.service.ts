@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { randomBytes } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
@@ -11,8 +12,18 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { GoogleOIDCService } from './googleAuth/google-oidc.service';
 
+/** How long a Google link request stays usable */
+const LINK_TTL_MS = 10 * 60 * 1000;
+
 @Injectable()
 export class AuthService {
+  // Pending "link Google to this user" requests, by one-time key (see startGoogleLink).
+  // shortcut: in memory, so lost on restart and not shared between instances; move to the DB if the server ever runs several instances
+  private readonly googleLinks = new Map<
+    string,
+    { userId: string; expires: number }
+  >();
+
   constructor(
     private readonly users: UsersService,
     private readonly mail: MailService,
@@ -71,8 +82,8 @@ export class AuthService {
     return { accessToken };
   }
 
-  async loginWithGoogle(code: string) {
-    const { subject, email } = await this.google.identify(code);
+  async loginWithGoogle(code: string, nonce: string) {
+    const { subject, email } = await this.google.identify(code, nonce);
 
     let user = await this.users.findByIdentity('google', subject);
     if (!user) {
@@ -81,6 +92,47 @@ export class AuthService {
     }
 
     return { accessToken: await this.jwt.signAsync({ sub: user.id }) };
+  }
+
+  /**
+   * Remembers that `userId` wants to link a Google account, under a random
+   * one-time key (or `key`). The Google redirect cannot carry the bearer
+   * token, so the browser carries this key instead.
+   */
+  startGoogleLink(userId: string, key = randomBytes(16).toString('hex')) {
+    const now = Date.now();
+    for (const [k, v] of this.googleLinks)
+      if (v.expires < now) this.googleLinks.delete(k);
+    this.googleLinks.set(key, { userId, expires: now + LINK_TTL_MS });
+    return key;
+  }
+
+  /** The user behind a link key, once: the key is burnt even if it expired */
+  takeGoogleLink(key: string): string | null {
+    const link = this.googleLinks.get(key);
+    this.googleLinks.delete(key);
+    return link && link.expires > Date.now() ? link.userId : null;
+  }
+
+  /**
+   * Links the Google account that just signed in to an existing user.
+   *
+   * @throws ConflictException if that Google account belongs to another user
+   */
+  async linkGoogle(userId: string, code: string, nonce: string) {
+    const { subject } = await this.google.identify(code, nonce);
+    await this.users.linkIdentity(userId, 'google', subject);
+  }
+
+  /** The providers linked to a user, for the settings page (not the provider's account id) */
+  async identities(userId: string) {
+    const list = await this.users.listIdentities(userId);
+    return list.map(({ provider, createdAt }) => ({ provider, createdAt }));
+  }
+
+  /** @throws ConflictException if it is the user's last way to sign in */
+  unlinkIdentity(userId: string, provider: string) {
+    return this.users.unlinkIdentity(userId, provider);
   }
 
   async me(userId: string) {

@@ -30,17 +30,23 @@ export class GoogleOIDCService {
     return this.client != null;
   }
 
-  authUrl(state: string): string | null {
+  /**
+   * `state` comes back in the callback URL (CSRF check); `nonce` comes back
+   * inside the signed ID token, so a token issued for another login attempt
+   * (replayed or injected) is refused.
+   */
+  authUrl(state: string, nonce: string): string | null {
     if (!this.client) return null;
 
     return this.client.generateAuthUrl({
       scope: ['openid', 'email'],
       state,
+      nonce,
       prompt: 'select_account',
     });
   }
 
-  async identify(code: string): Promise<GoogleIdentity> {
+  async identify(code: string, nonce: string): Promise<GoogleIdentity> {
     try {
       if (!this.client) throw new Error('disabled');
 
@@ -55,6 +61,7 @@ export class GoogleOIDCService {
 
       if (!payload?.sub || !payload?.email || !payload?.email_verified)
         throw new Error('incomplete');
+      if (!nonce || payload.nonce !== nonce) throw new Error('nonce mismatch');
 
       return { subject: payload.sub, email: payload.email };
     } catch {
