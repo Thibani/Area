@@ -15,7 +15,8 @@
     "dashboard": "Mes AREA",
     "login": "Connexion",
     "register": "Inscription",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "services": "Services"
   },
   "home": {
     "title": "Automatisez vos services",
@@ -123,5 +124,25 @@
     "json": "Afficher la définition envoyée au serveur",
     "lede": "Un déclencheur lance le workflow ; les réactions s'exécutent l'une après l'autre. Terminez par une condition pour choisir entre deux chemins.",
     "noReactions": "Aucun service ne propose encore de réaction."
+  },
+  "services": {
+    "title": "Services",
+    "intro": "Connectez les comptes sur lesquels vos AREA agissent. Vous pouvez les déconnecter à tout moment.",
+    "noAccount": "Aucun compte nécessaire",
+    "status": {
+      "none": "Non connecté",
+      "active": "Connecté",
+      "expired": "Expiré : reconnectez-le"
+    },
+    "connect": "Connecter",
+    "reconnect": "Reconnecter",
+    "disconnect": "Déconnecter",
+    "connectLabel": "Connecter {name}",
+    "reconnectLabel": "Reconnecter {name}",
+    "disconnectLabel": "Déconnecter {name}",
+    "connected": "{name} est connecté.",
+    "disconnected": "{name} est déconnecté.",
+    "connectFailed": "La connexion a échoué : {reason}",
+    "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Contactez l'administrateur."
   }
 }

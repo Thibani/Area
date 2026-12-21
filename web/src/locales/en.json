@@ -15,7 +15,8 @@
     "dashboard": "My AREAs",
     "login": "Log in",
     "register": "Sign up",
-    "logout": "Log out"
+    "logout": "Log out",
+    "services": "Services"
   },
   "home": {
     "title": "Automate your services",
@@ -123,5 +124,25 @@
     "json": "Show the definition sent to the server",
     "lede": "A trigger starts the workflow; the reactions run one after the other. End with a condition to choose between two paths.",
     "noReactions": "No service offers a reaction yet."
+  },
+  "services": {
+    "title": "Services",
+    "intro": "Connect the accounts your AREAs act on. You can disconnect them at any time.",
+    "noAccount": "No account needed",
+    "status": {
+      "none": "Not connected",
+      "active": "Connected",
+      "expired": "Expired: connect it again"
+    },
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "connectLabel": "Connect {name}",
+    "reconnectLabel": "Reconnect {name}",
+    "disconnectLabel": "Disconnect {name}",
+    "connected": "{name} is connected.",
+    "disconnected": "{name} is disconnected.",
+    "connectFailed": "The connection failed: {reason}",
+    "notConfigured": "This service is not set up on this server yet. Ask the administrator."
   }
 }
