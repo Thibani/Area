@@ -58,7 +58,37 @@ Everything runs with `docker compose up` (see the [README](../README.md)): `db`,
 
 A workflow is **one trigger, then reactions in order, then at most one condition** whose `then` and `else` branches end the workflow. The whole chain is one JSON document (`definition`, a JSONB column), checked against the registry before it is saved: a workflow that would break at run time is refused with a 400 listing every error. Why a document and not a graph, and the full rules: [ADR-0003](adr/0003-workflow-engine.md). How users build one: [workflow builder](workflow-builder.md).
 
-A run, from the occurrence to the last message:
+A run, from the occurrence to the last message (a pushed trigger; a polled one starts at the scheduler instead of GitHub):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant GH as GitHub
+    participant H as Hooks
+    participant DB as PostgreSQL
+    participant E as Engine
+    participant D as Discord
+
+    GH->>H: POST /hooks/:workflowId (signed)
+    H->>H: check the HMAC-SHA256 signature (else 401)
+    H->>DB: one transaction: insert into hook_events,<br/>create the run and step 0
+    alt occurrence already seen
+        DB-->>H: unique constraint: nothing inserted
+        H-->>GH: 202, no new run
+    else new occurrence
+        DB-->>H: run created
+        H-->>GH: 202
+        H->>E: continueRun()
+        loop each step, in order
+            E->>E: replace {{node.key}} with earlier values (plain text)
+            E->>D: run the reaction (send the message)
+            E->>DB: store input, output and status in run_steps
+        end
+        E->>E: condition: run the then or else branch
+    end
+```
+
+The same steps in words:
 
 1. **Hooks** record the occurrence and create the run and its step 0 (the trigger's output), in one transaction.
 2. **Engine** (`EngineService.continueRun`) walks the next steps. Before each node, every `{{node.key}}` in its params is replaced by a value published earlier in the run, as **plain text** (no `eval`, no template engine: an issue titled `{{constructor}}` stays text).
