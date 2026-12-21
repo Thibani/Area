@@ -38,6 +38,10 @@ export class RegistryService {
     this.services.set(service.id, service);
   }
 
+  service(id: string): ServiceDef | undefined {
+    return this.services.get(id);
+  }
+
   list(): ServiceDef[] {
     return [...this.services.values()];
   }

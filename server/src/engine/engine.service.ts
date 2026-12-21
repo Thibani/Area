@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { RegistryService } from '../registry/registry.service';
+import { TOKEN_SOURCE, type TokenSource } from '../subscriptions/token-source';
 import { Output, Params } from '../registry/registry.types';
 import { ReactionStep, WorkflowDefinition } from '../workflows/workflow.types';
 import { evaluate } from './condition';
@@ -41,6 +42,7 @@ export class EngineService {
   constructor(
     private readonly registry: RegistryService,
     @Inject(RUN_STORE) private readonly store: IRunStore,
+    @Inject(TOKEN_SOURCE) private readonly tokens: TokenSource,
   ) {}
 
   private async runNode(
@@ -141,13 +143,15 @@ export class EngineService {
   }
 
   private runReaction(run: RunState, step: ReactionStep) {
-    return this.runNode(run, step.id, step.params, (input) => {
+    return this.runNode(run, step.id, step.params, async (input) => {
       const node = this.registry.reaction(step.service, step.reaction);
 
       if (!node) {
         throw new Error(`Unknown reaction "${step.service}.${step.reaction}"`);
       }
-      return node.execute(input, { userId: run.userId });
+      // The user's token for this service (#18); a missing connection fails the step
+      const accessToken = await this.tokens.tokenFor(run.userId, step.service);
+      return node.execute(input, { userId: run.userId, accessToken });
     });
   }
 }

@@ -70,12 +70,29 @@ export interface ReactionDef extends NodeDef {
   execute(params: Params, ctx: NodeContext): Promise<Output>;
 }
 
+/**
+ * How a user connects their account on the service (#18). The client id and
+ * secret come from the environment: `<SERVICE ID>_CLIENT_ID`, `<SERVICE ID>_CLIENT_SECRET`.
+ */
+export interface OAuthConfig {
+  authorizeUrl: string;
+  tokenUrl: string;
+  scopes: string[];
+  /** Revokes a token at the provider on unsubscribe, when the provider offers it */
+  revoke?(
+    accessToken: string,
+    client: { id: string; secret: string },
+  ): Promise<void>;
+}
+
 export interface ServiceDef {
   id: string;
   name: string;
   description: string;
   /** 'oauth2': the user must subscribe (connect an account) before using the service */
   auth: 'none' | 'oauth2';
+  /** For `auth: 'oauth2'`: without it, users cannot connect the service */
+  oauth?: OAuthConfig;
   actions: ActionDef[];
   reactions: ReactionDef[];
 }
