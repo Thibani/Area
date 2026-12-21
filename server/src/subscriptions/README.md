@@ -7,6 +7,7 @@ subscriptions/
 ├── entities/
 │   └── subscription.entity.ts    → table subscriptions
 ├── subscriptions.module.ts
+├── token-crypto.service.ts       → encrypts / decrypts the tokens
 └── README.md
 ```
 
@@ -49,7 +50,7 @@ The id of the service in the registry, exactly as in `/about.json` (`discord`, `
 
 The OAuth access token the engine sends to the provider's API.
 
-- **Stored encrypted, never in clear** (SEC-CRYPTO). The database does not enforce it: the code that writes tokens must encrypt them, and decrypt them when the engine needs them. A stolen database then reveals no usable token.
+- **Stored encrypted, never in clear** (SEC-CRYPTO). The database does not enforce it: the code that writes tokens must encrypt them with `TokenCryptoService.encrypt()`, and decrypt them with `decrypt()` when the engine needs them (see [Token encryption](#token-encryption)). A stolen database then reveals no usable token.
 - **Never loaded by default** (`select: false`): it cannot leak into an API response, even if a controller returns the entity as is. Load it explicitly only where the engine needs it (`addSelect('subscription.accessToken')` in a query builder).
 - `text` and not `varchar(n)`: token lengths vary by provider, and an encrypted value is longer than the original.
 
@@ -116,3 +117,18 @@ export class OAuthService {
 ## Changing the schema
 
 Through migrations only (see the root `README.md`, _Database migrations_): edit `entities/subscription.entity.ts`, run `npm run migration:generate -- src/database/migrations/<Name>`, read the generated file, then commit the entity and the migration together.
+
+## Token encryption
+
+`TokenCryptoService` (exported by this module) encrypts `access_token` and `refresh_token` with **AES-256-GCM** (`node:crypto`):
+
+```ts
+subscription.accessToken = crypto.encrypt(tokens.access_token); // before saving
+const token = crypto.decrypt(subscription.accessToken);           // when the engine needs it
+```
+
+- **Key:** `TOKEN_ENC_KEY`, 64 hex characters (`openssl rand -hex 32`), from the environment only: never in the code, the repository or the database. The server refuses to start without a valid one. Docker Compose has a development default; set your own in `.env` anywhere else.
+- **Stored value:** `<key id>.<iv>.<auth tag>.<ciphertext>`, in base64url. A fresh random IV for every value, so the same token never gives the same value twice.
+- **Tampering:** GCM authenticates the value. One changed character and `decrypt()` throws instead of returning a wrong token.
+- **Key id:** the first 8 hex characters of the SHA-256 of the key. It says which key encrypted a value, so rotation can be added later (#39). Today a value encrypted with another key is refused with a clear error; changing `TOKEN_ENC_KEY` means users reconnect their services.
+

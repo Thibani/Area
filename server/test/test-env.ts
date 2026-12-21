@@ -9,6 +9,8 @@ import { parseEnv } from 'node:util';
  * suffix, so development data is never touched.
  */
 export function applyTestEnv(env: NodeJS.ProcessEnv): void {
+  // Tests encrypt throwaway tokens: any valid key will do
+  env.TOKEN_ENC_KEY ??= '0'.repeat(64);
   if (env.DATABASE_URL) {
     return;
   }
