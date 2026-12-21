@@ -148,6 +148,7 @@
     "disconnected": "{name} est déconnecté.",
     "connectFailed": "La connexion a échoué : {reason}",
     "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Contactez l'administrateur."
+  },
   "settings": {
     "title": "Paramètres",
     "account": "Compte",
@@ -157,5 +158,5 @@
     "link": "Lier mon compte Google",
     "unlink": "Délier",
     "lastSignIn": "Google est le seul moyen de vous connecter à ce compte : il ne peut pas être délié."
-  },
+  }
 }

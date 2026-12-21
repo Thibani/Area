@@ -148,6 +148,7 @@
     "disconnected": "{name} is disconnected.",
     "connectFailed": "The connection failed: {reason}",
     "notConfigured": "This service is not set up on this server yet. Ask the administrator."
+  },
   "settings": {
     "title": "Settings",
     "account": "Account",
@@ -157,5 +158,5 @@
     "link": "Link my Google account",
     "unlink": "Unlink",
     "lastSignIn": "Google is the only way to sign in to this account, so it cannot be unlinked."
-  },
+  }
 }
