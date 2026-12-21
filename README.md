@@ -30,6 +30,19 @@ cp .env.example .env   # optional
 
 PostgreSQL is only reachable from the Compose network (no published port). Credentials come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Why PostgreSQL: [ADR-002](docs/adr/0002-postgresql.md). Tables and relations: [data model](docs/data-model.md).
 
+## Backups
+
+The `backup` container dumps the database (`pg_dump -Fc`) when the stack starts, then every `BACKUP_INTERVAL` seconds (default: one day). Dumps land in `backups/` at the repository root, on the host, so they survive the loss of the database container and its volume. Only the last `BACKUP_KEEP` dumps are kept (default: 7). Names carry the UTC time: `area-20261221-120000.dump`.
+
+```sh
+ls backups/                                         # available dumps, newest last
+scripts/restore.sh backups/area-20261221-120000.dump
+```
+
+`restore.sh` stops the server, replaces the database with the content of the dump (`pg_restore --clean --if-exists`, in a single transaction, from an empty schema so tables created after the dump do not stay), then starts the server again. Data written after that dump is lost. A broken or truncated dump is refused and the database is left as it was. It works on a fresh stack too: `docker compose up -d db`, then restore.
+
+The files belong to `root` (the container's user): `sudo rm` to delete one by hand. Dumps hold user accounts and workflows: keep them as private as the database. Third-party tokens are meant to be stored encrypted with a key kept out of the database (#20), so a stolen dump will not reveal usable tokens.
+
 ## Develop
 
 ```sh
