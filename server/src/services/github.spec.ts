@@ -83,3 +83,74 @@ describe('GitHub service: new_issue', () => {
     ]);
   });
 });
+
+describe('github.issue_opened (connected account)', () => {
+  const issueOpened = registry.action(
+    'github',
+    'issue_opened',
+  ) as Required<ActionDef>;
+  const since = new Date('2026-12-20T10:00:00Z');
+  const apiIssue = (number: number, createdAt: string, pr = false) => ({
+    number,
+    title: `Issue ${number}`,
+    body: null,
+    html_url: `https://github.com/a/b/issues/${number}`,
+    created_at: createdAt,
+    user: { login: 'pierre' },
+    ...(pr ? { pull_request: {} } : {}),
+  });
+  let fetchMock: jest.SpyInstance;
+
+  beforeEach(() => {
+    fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          apiIssue(1, '2026-12-19T09:00:00Z'), // older, only updated since
+          apiIssue(2, '2026-12-20T10:05:00Z'),
+          apiIssue(3, '2026-12-20T10:06:00Z', true), // a pull request
+        ]),
+      ),
+    );
+  });
+
+  afterEach(() => fetchMock.mockRestore());
+
+  it("calls GitHub with the user's token and returns only the new issues", async () => {
+    const outputs = await issueOpened.execute(
+      { repository: 'a/b' },
+      { userId: 'u', accessToken: 'gho_token', since },
+    );
+    expect(outputs).toEqual([
+      {
+        title: 'Issue 2',
+        body: '',
+        url: 'https://github.com/a/b/issues/2',
+        number: 2,
+        author: 'pierre',
+        repository: 'a/b',
+      },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.toString()).toContain('/repos/a/b/issues?');
+    expect(url.searchParams.get('since')).toBe(since.toISOString());
+    expect((init.headers as Record<string, string>).Authorization).toBe(
+      'Bearer gho_token',
+    );
+  });
+
+  it('only sets the starting point on the first check', async () => {
+    expect(
+      await issueOpened.execute(
+        { repository: 'a/b' },
+        { userId: 'u', accessToken: 'gho_token' },
+      ),
+    ).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses anything but owner/name as repository', () => {
+    expect(
+      registry.validateParams(issueOpened, { repository: '../../user' }),
+    ).toEqual(['"repository" must be owner/name']);
+  });
+});
