@@ -19,5 +19,10 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(TOKEN_KEY)
   }
 
-  return { token, isAuthenticated, login, logout }
+  function setToken(value: string) {
+    token.value = value
+    localStorage.setItem(TOKEN_KEY, value)
+  }
+
+  return { token, isAuthenticated, login, logout, setToken }
 })

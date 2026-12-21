@@ -51,7 +51,7 @@ const password = ref('')
     <p class="flex items-center gap-3 text-sm text-muted">
       <span class="h-px flex-1 bg-line-soft" aria-hidden="true"></span>{{ t('auth.or') }}<span class="h-px flex-1 bg-line-soft" aria-hidden="true"></span>
     </p>
-    <!-- OAuth redirect handled by the server (#11 follow-up) -->
+
     <a
       :href="`${API_URL}/auth/google`"
       class="btn btn-secondary w-full"

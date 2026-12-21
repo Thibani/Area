@@ -44,6 +44,8 @@
     "passwordHint": "At least 8 characters.",
     "or": "or",
     "google": "Continue with Google",
+    "signingIn": "Signing you in…",
+    "googleFailed": "Google sign-in failed. If this email already has an account, log in with your password.",
     "loginTitle": "Log in",
     "loginSubmit": "Log in",
     "noAccount": "No account yet?",

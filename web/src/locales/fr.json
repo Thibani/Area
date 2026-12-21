@@ -44,6 +44,8 @@
     "passwordHint": "Au moins 8 caractères.",
     "or": "ou",
     "google": "Continuer avec Google",
+    "signingIn": "Connexion en cours…",
+    "googleFailed": "La connexion avec Google a échoué. Si cet email a déjà un compte, connectez-vous avec votre mot de passe.",
     "loginTitle": "Connexion",
     "loginSubmit": "Se connecter",
     "noAccount": "Pas encore de compte ?",
