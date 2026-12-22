@@ -1,0 +1,44 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get loginTitle => 'Connexion';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Mot de passe';
+
+  @override
+  String get loginButton => 'Se connecter';
+
+  @override
+  String get googleButton => 'Continuer avec Google';
+
+  @override
+  String get serverAddressLabel => 'Adresse du serveur';
+
+  @override
+  String get saveButton => 'Enregistrer';
+
+  @override
+  String get serverAddressTitle => 'Adresse du serveur';
+
+  @override
+  String get invalidCredentials => 'Email ou mot de passe incorrect';
+
+  @override
+  String get googleFailed => 'Connexion Google échouée';
+
+  @override
+  String get emailTaken =>
+      'Cet email a déjà un compte : connectez-vous avec votre mot de passe';
+}

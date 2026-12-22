@@ -3,6 +3,7 @@ import 'screens/settings_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/storage_service.dart';
 import 'screens/home_screen.dart';
+import 'l10n/app_localizations.dart';
 
 void main() {
   runApp(const AreaApp());
@@ -21,6 +22,8 @@ class AreaApp extends StatelessWidget {
         '/home': (_) => const HomeScreen(),
       },
       home: const AppRouter(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
     );
   }
 }

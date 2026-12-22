@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
+import '../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -58,27 +59,39 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Login")),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.loginTitle)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            TextField(
-              controller: _emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
+            Semantics(
+              label: 'Email input',
+              child: TextField(
+                controller: _emailController,
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.emailLabel),
+              ),
             ),
-            TextField(
-              controller: _passwordController,
-              decoration: const InputDecoration(labelText: 'Password'),
-              obscureText: true,
+            Semantics(
+              label: 'Password input',
+              child: TextField(
+                controller: _passwordController,
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.passwordLabel),
+                obscureText: true,
+              ),
             ),
-            ElevatedButton(
-              onPressed: _login,
-              child: const Text('Login'),
+            Semantics(
+              label: 'Login button',
+              child: ElevatedButton(
+                onPressed: _login,
+                child: Text(AppLocalizations.of(context)!.loginButton),
+              ),
             ),
-            OutlinedButton(
-              onPressed: _loginWithGoogle,
-              child: const Text('Continue with Google'),
+            Semantics(
+              label: 'Google login',
+              child: OutlinedButton(
+                onPressed: _loginWithGoogle,
+                child: Text(AppLocalizations.of(context)!.googleButton),
+              ),
             ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.red)),

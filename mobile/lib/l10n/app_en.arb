@@ -1,0 +1,14 @@
+{
+    "@@locale": "en",
+    "loginTitle": "Login",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "loginButton": "Login",
+    "googleButton": "Continue with Google",
+    "serverAddressLabel": "Server URL",
+    "saveButton": "Save",
+    "serverAddressTitle": "Server address",
+    "invalidCredentials": "Invalid email or password",
+    "googleFailed": "Google sign-in failed",
+    "emailTaken": "This email already has an account: sign in with your password"
+}
