@@ -28,6 +28,17 @@ cp .env.example .env   # optional
 | Web client | http://localhost:8081 |
 | Android APK | http://localhost:8081/client.apk |
 
+### Google sign-in and GitHub accounts (optional)
+
+The stack runs without them; each needs credentials in `.env`, then a restart:
+
+| Feature | Variables | Redirect / callback URL to register |
+|---|---|---|
+| "Continue with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (all three or none) | `http://localhost:8080/auth/google/callback` |
+| Connect a GitHub account (**Services** page) | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `http://localhost:8080/services/github/callback` |
+
+Where to create them is explained in `.env.example`. On an Android emulator or a USB phone, Google only works through `localhost`: run `adb reverse tcp:8080 tcp:8080` and set the server address to `http://localhost:8080` in the app.
+
 PostgreSQL is only reachable from the Compose network (no published port). Credentials come from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Why PostgreSQL: [ADR-002](docs/adr/0002-postgresql.md). Tables and relations: [data model](docs/data-model.md).
 
 ## Backups
@@ -41,7 +52,7 @@ scripts/restore.sh backups/area-20261221-120000.dump
 
 `restore.sh` stops the server, replaces the database with the content of the dump (`pg_restore --clean --if-exists`, in a single transaction, from an empty schema so tables created after the dump do not stay), then starts the server again. Data written after that dump is lost. A broken or truncated dump is refused and the database is left as it was. It works on a fresh stack too: `docker compose up -d db`, then restore.
 
-The files belong to `root` (the container's user): `sudo rm` to delete one by hand. Dumps hold user accounts and workflows: keep them as private as the database. Third-party tokens are meant to be stored encrypted with a key kept out of the database (#20), so a stolen dump will not reveal usable tokens.
+The files belong to `root` (the container's user): `sudo rm` to delete one by hand. Dumps hold user accounts and workflows: keep them as private as the database. Third-party tokens are stored encrypted, with a key kept out of the database and of the backups, so a stolen dump reveals no usable token ([evidence](docs/security/sec-crypto.md)). Keep `TOKEN_ENC_KEY` somewhere safe too: without the same key, the tokens of a restored dump cannot be read and users must connect their services again.
 
 ## Develop
 
@@ -76,6 +87,14 @@ npm run test:e2e    # against a real PostgreSQL
 ```
 
 e2e tests delete the data of the tables they use, so they only run on a database whose name ends with `_test` (they refuse otherwise). CI provides one. Locally, they use the credentials of the root `.env` with `_test` appended to `POSTGRES_DB`, and create that database on first run: only the `db` container needs to be up.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): the map of the code, and what is not built yet
+- [Workflow engine](docs/adr/0003-workflow-engine.md), [builder](docs/workflow-builder.md), [`/about.json`](docs/about-json.md)
+- [Data model](docs/data-model.md)
+- [Security evidence: encrypted tokens](docs/security/sec-crypto.md)
+- [Plan changes since Milestone 1](docs/change-analysis.md)
 
 ## CI / mirroring
 
