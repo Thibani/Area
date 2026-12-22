@@ -43,7 +43,7 @@ There is no user token on this route (`@Public`): the signature is the authentic
 - GitHub signs each delivery: `X-Hub-Signature-256` = HMAC-SHA256 of the raw body with the secret, compared in constant time.
 - Only `issues` events with action `opened` start a run; the rest (the `ping` sent when the webhook is created, edits, closes…) is answered `202` and ignored.
 - External id: the **issue id**, not the delivery id. An issue redelivered by GitHub, even after a restart, is refused by `hook_events` and runs once (tested in `test/webhooks.e2e-spec.ts`).
-- GitHub must reach the server: locally, go through a tunnel (smee.io, ngrok). With OAuth (#18), the server should create the webhook itself through the GitHub API.
+- GitHub must reach the server: locally, go through a tunnel (smee.io, ngrok). Without a tunnel, use the polled trigger `issue_opened`, which reads the repository with the user's connected account (#18).
 
 ## The table
 

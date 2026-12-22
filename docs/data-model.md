@@ -187,7 +187,7 @@ Users are never matched by email across providers: an email can change or be unv
 | **Create** | The user connects a service (OAuth2). The tokens are encrypted by the server (#20) and stored with `token_expires_at` and `scope`; `status = 'active'`. Connecting the same service again replaces the row's tokens. |
 | **Use** | The engine loads `access_token` explicitly (`select: false` otherwise), decrypts it, and passes it to the node (`NodeContext.accessToken`). |
 | **Refresh** | Before `token_expires_at`, a job uses `refresh_token` to get new tokens and updates the row. |
-| **Expire** | If the refresh fails, `status = 'expired'`: the workflows using this service are paused and the user is notified to reconnect. |
-| **Revoke** | Disconnecting the service, or deleting the user, deletes the row (cascade): no token remains. |
+| **Expire** | If the provider refuses the refresh, `status = 'expired'`: the nodes of that service fail until the user reconnects it (the web Services page shows it). If the provider is only unreachable, nothing changes and the next attempt retries. |
+| **Revoke** | Disconnecting the service revokes the token at the provider when it offers it, then deletes the row. Deleting the user deletes their rows (cascade). |
 
 Details: `server/src/subscriptions/README.md`.
