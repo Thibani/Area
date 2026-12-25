@@ -39,6 +39,22 @@ class ApiService {
     throw Exception('Failed to load workflows: ${response.statusCode}');
   }
 
+  Future<void> toggleWorkflow(String id, bool enabled) async {
+    final base = await _baseUrl();
+    final token = await StorageService().getToken();
+    final response = await http.patch(
+      Uri.parse('$base/workflows/$id'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'enabled': enabled}),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to toggle workflow: ${response.statusCode}');
+    }
+  }
+
   /// Opens Google's sign-in page in the system browser; the server ends the
   /// flow by redirecting to this app's deep link with the token or an error.
   Future<String> loginWithGoogle() async {

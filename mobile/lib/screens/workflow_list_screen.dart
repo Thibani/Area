@@ -35,7 +35,16 @@ class WorkflowListScreen extends StatefulWidget {
           itemCount: _workflows.length,
           itemBuilder: (context, index) {
             final w = _workflows[index];
-            return ListTile(title: Text(w['name'] ?? 'Workflow'));
+            return ListTile(
+              title: Text(w['name'] ?? 'Workflow'),
+              trailing: Switch(
+                value: w['enabled'] ?? false,
+                onChanged: (value) async {
+                  await ApiService().toggleWorkflow(w['id'], value);
+                  setState(() => w['enabled'] = value);
+                },
+              ),
+            );
           },
         ),
       );
