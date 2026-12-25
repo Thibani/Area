@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'screens/settings_screen.dart';
 import 'screens/login_screen.dart';
-import 'services/storage_service.dart';
 import 'screens/home_screen.dart';
+import 'screens/workflow_list_screen.dart';
+import 'services/storage_service.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -20,6 +21,7 @@ class AreaApp extends StatelessWidget {
         '/settings': (_) => const SettingsScreen(),
         '/login': (_) => const LoginScreen(),
         '/home': (_) => const HomeScreen(),
+        '/workflows': (_) => const WorkflowListScreen(),
       },
       home: const AppRouter(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

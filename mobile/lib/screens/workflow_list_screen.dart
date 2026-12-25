@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import '../services/api_service.dart';
+
+class WorkflowListScreen extends StatefulWidget {
+  const WorkflowListScreen({super.key});
+
+  @override
+  State<WorkflowListScreen> createState() => _WorkflowListScreenState();
+}
+
+  class _WorkflowListScreenState extends State<WorkflowListScreen> {
+    List<dynamic> _workflows = [];
+    bool _loading = true;
+
+    @override
+    void initState() {
+      super.initState();
+      _loadWorkflows();
+    }
+
+    Future<void> _loadWorkflows() async {
+      final workflows = await ApiService().getWorkflows();
+      setState(() {
+        _workflows = workflows;
+        _loading = false;
+      });
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Workflows')),
+        body: ListView.builder(
+          itemCount: _workflows.length,
+          itemBuilder: (context, index) {
+            final w = _workflows[index];
+            return ListTile(title: Text(w['name'] ?? 'Workflow'));
+          },
+        ),
+      );
+    }
+  }

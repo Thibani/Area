@@ -23,6 +23,22 @@ class ApiService {
     throw Exception('Login failed: ${response.statusCode}');
   }
 
+  Future<List<dynamic>> getWorkflows() async {
+    final base = await _baseUrl();
+    final token = await StorageService().getToken();
+    final response = await http.get(
+      Uri.parse('$base/workflows'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as List<dynamic>;
+    }
+    throw Exception('Failed to load workflows: ${response.statusCode}');
+  }
+
   /// Opens Google's sign-in page in the system browser; the server ends the
   /// flow by redirecting to this app's deep link with the token or an error.
   Future<String> loginWithGoogle() async {

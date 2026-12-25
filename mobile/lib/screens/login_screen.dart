@@ -31,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final token = await ApiService().login(email, password);
       await StorageService().saveToken(token);
-      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      if (mounted) Navigator.pushReplacementNamed(context, '/workflows');
     } catch (e) {
       setState(() => _error = 'Invalid email or password');
     }
@@ -41,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final token = await ApiService().loginWithGoogle();
       await StorageService().saveToken(token);
-      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      if (mounted) Navigator.pushReplacementNamed(context, '/workflows');
     } on PlatformException catch (e) {
       // The user closed the browser: not an error
       if (e.code != 'CANCELED') {
