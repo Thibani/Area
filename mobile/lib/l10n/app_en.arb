@@ -25,5 +25,12 @@
 
     "workflowsTitle": "Workflows",
     "unnamedWorkflow": "Workflow",
-    "noRunHistory": "No run history yet"
+    "noRunHistory": "No run history yet",
+
+    "toggleWorkflowLabel": "Enable {name}",
+    "@toggleWorkflowLabel": {
+        "placeholders": {
+            "name": {"type": "String"}
+        }
+    }
 }

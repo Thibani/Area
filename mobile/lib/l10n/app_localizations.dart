@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Log in'**
   String get loginButton;
 
   /// No description provided for @googleButton.
@@ -223,6 +223,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No run history yet'**
   String get noRunHistory;
+
+  /// No description provided for @toggleWorkflowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {name}'**
+  String toggleWorkflowLabel(String name);
 }
 
 class _AppLocalizationsDelegate

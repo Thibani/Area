@@ -71,4 +71,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noRunHistory => 'Aucune exécution pour le moment';
+
+  @override
+  String toggleWorkflowLabel(String name) {
+    return 'Activer $name';
+  }
 }

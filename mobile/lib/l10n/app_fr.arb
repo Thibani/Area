@@ -24,5 +24,7 @@
 
     "workflowsTitle": "Workflows",
     "unnamedWorkflow": "Workflow",
-    "noRunHistory": "Aucune exécution pour le moment"
+    "noRunHistory": "Aucune exécution pour le moment",
+
+    "toggleWorkflowLabel": "Activer {name}"
 }

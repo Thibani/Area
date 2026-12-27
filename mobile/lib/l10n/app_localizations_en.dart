@@ -18,7 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get loginButton => 'Login';
+  String get loginButton => 'Log in';
 
   @override
   String get googleButton => 'Continue with Google';
@@ -71,4 +71,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRunHistory => 'No run history yet';
+
+  @override
+  String toggleWorkflowLabel(String name) {
+    return 'Enable $name';
+  }
 }

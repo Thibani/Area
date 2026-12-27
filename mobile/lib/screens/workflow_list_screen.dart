@@ -41,25 +41,30 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
         itemCount: _workflows.length,
         itemBuilder: (context, index) {
           final w = _workflows[index];
+          final name = w['name'] ?? l10n.unnamedWorkflow;
+
           return ListTile(
-            title: Text(w['name'] ?? l10n.unnamedWorkflow),
+            title: Text(name),
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => RunHistoryScreen(
                     workflowId: w['id'],
-                    workflowName: w['name'] ?? l10n.unnamedWorkflow,
+                    workflowName: name,
                   ),
                 ),
               );
             },
-            trailing: Switch(
-              value: w['enabled'] ?? false,
-              onChanged: (value) async {
-                await ApiService().toggleWorkflow(w['id'], value);
-                setState(() => w['enabled'] = value);
-              },
+            trailing: Semantics(
+              label: l10n.toggleWorkflowLabel(name),
+              child: Switch(
+                value: w['enabled'] ?? false,
+                onChanged: (value) async {
+                  await ApiService().toggleWorkflow(w['id'], value);
+                  setState(() => w['enabled'] = value);
+                },
+              ),
             ),
           );
         },
