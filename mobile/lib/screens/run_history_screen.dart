@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 class RunHistoryScreen extends StatelessWidget {
   final String workflowId;
@@ -12,9 +13,11 @@ class RunHistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(title: Text(workflowName)),
-      body: const Center(child: Text('No run history yet')),
+      body: Center(child: Text(l10n.noRunHistory)),
     );
   }
 }

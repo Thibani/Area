@@ -24,6 +24,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get googleButton => 'Continuer avec Google';
 
   @override
+  String get emailInputLabel => 'Email';
+
+  @override
+  String get passwordInputLabel => 'Mot de passe';
+
+  @override
+  String get loginButtonLabel => 'Se connecter';
+
+  @override
+  String get googleLoginLabel => 'Se connecter avec Google';
+
+  @override
+  String get serverAddressInputLabel => 'Adresse du serveur';
+
+  @override
+  String get saveServerAddressLabel => 'Enregistrer l\'adresse du serveur';
+
+  @override
+  String get homeTitle => 'Accueil';
+
+  @override
   String get serverAddressLabel => 'Adresse du serveur';
 
   @override
@@ -41,4 +62,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get emailTaken =>
       'Cet email a déjà un compte : connectez-vous avec votre mot de passe';
+
+  @override
+  String get workflowsTitle => 'Workflows';
+
+  @override
+  String get unnamedWorkflow => 'Workflow';
+
+  @override
+  String get noRunHistory => 'Aucune exécution pour le moment';
 }

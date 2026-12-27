@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'run_history_screen.dart';
+import '../l10n/app_localizations.dart';
 
 class WorkflowListScreen extends StatefulWidget {
   const WorkflowListScreen({super.key});
@@ -29,24 +30,26 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Workflows')),
+      appBar: AppBar(title: Text(l10n.workflowsTitle)),
       body: ListView.builder(
         itemCount: _workflows.length,
         itemBuilder: (context, index) {
           final w = _workflows[index];
           return ListTile(
-            title: Text(w['name'] ?? 'Workflow'),
+            title: Text(w['name'] ?? l10n.unnamedWorkflow),
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => RunHistoryScreen(
                     workflowId: w['id'],
-                    workflowName: w['name'] ?? 'Workflow',
+                    workflowName: w['name'] ?? l10n.unnamedWorkflow,
                   ),
                 ),
               );
