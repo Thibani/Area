@@ -59,9 +59,69 @@ class ApiService {
     // TODO ICI, remplacer par GET /workflows/$workflowId/runs quand la route existera
     await Future.delayed(const Duration(milliseconds: 500));
     return [
-      {'id': 'r1', 'status': 'succeeded', 'createdAt': '2026-12-28T10:00:00Z'},
-      {'id': 'r2', 'status': 'failed', 'createdAt': '2026-12-28T11:30:00Z'},
-      {'id': 'r3', 'status': 'running', 'createdAt': '2026-12-28T09:15:00Z'},
+      {
+        'id': 'r1',
+        'status': 'succeeded',
+        'createdAt': '2026-12-28T10:00:00Z',
+        'steps': [
+          {
+            'nodeId': 'trigger',
+            'position': 0,
+            'status': 'succeeded',
+            'attempts': 1,
+            'error': null,
+          },
+          {
+            'nodeId': 'send_discord',
+            'position': 1,
+            'status': 'succeeded',
+            'attempts': 1,
+            'error': null,
+          },
+        ],
+      },
+      {
+        'id': 'r2',
+        'status': 'failed',
+        'createdAt': '2026-12-28T11:30:00Z',
+        'steps': [
+          {
+            'nodeId': 'trigger',
+            'position': 0,
+            'status': 'succeeded',
+            'attempts': 1,
+            'error': null,
+          },
+          {
+            'nodeId': 'send_discord',
+            'position': 1,
+            'status': 'failed',
+            'attempts': 3,
+            'error': 'Discord answered 401 Unauthorized',
+          },
+        ],
+      },
+      {
+        'id': 'r3',
+        'status': 'running',
+        'createdAt': '2026-12-28T09:15:00Z',
+        'steps': [
+          {
+            'nodeId': 'trigger',
+            'position': 0,
+            'status': 'succeeded',
+            'attempts': 1,
+            'error': null,
+          },
+          {
+            'nodeId': 'send_discord',
+            'position': 1,
+            'status': 'retrying',
+            'attempts': 2,
+            'error': null,
+          },
+        ],
+      },
     ];
   }
 

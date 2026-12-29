@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
+import 'run_detail_screen.dart';
 
 class RunHistoryScreen extends StatefulWidget {
   final String workflowId;
@@ -74,6 +75,14 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                   leading: Icon(_statusIcon(run['status'])),
                   title: Text(l10n.runStatus(run['status'])),
                   subtitle: Text(_formatDate(context, run['createdAt'])),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RunDetailScreen(run: run),
+                      ),
+                    );
+                  },
                 );
               },
             ),
