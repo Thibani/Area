@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
+import '../services/api_service.dart';
 
-const fakeRuns = [
-  {'id': 'r1', 'status': 'succeeded', 'createdAt': '2026-12-28T10:00:00Z'},
-  {'id': 'r2', 'status': 'failed', 'createdAt': '2026-12-28T11:30:00Z'},
-  {'id': 'r3', 'status': 'running', 'createdAt': '2026-12-29T09:15:00Z'},
-];
-
-class RunHistoryScreen extends StatelessWidget {
+class RunHistoryScreen extends StatefulWidget {
   final String workflowId;
   final String workflowName;
 
@@ -16,6 +11,28 @@ class RunHistoryScreen extends StatelessWidget {
     required this.workflowId,
     required this.workflowName,
   });
+
+  @override
+  State<RunHistoryScreen> createState() => _RunHistoryScreenState();
+}
+
+class _RunHistoryScreenState extends State<RunHistoryScreen> {
+  List<dynamic> _runs = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRuns();
+  }
+
+  Future<void> _loadRuns() async {
+    final runs = await ApiService().getRuns(widget.workflowId);
+    setState(() {
+      _runs = runs;
+      _loading = false;
+    });
+  }
 
   IconData _statusIcon(String status) {
     switch (status) {
@@ -35,19 +52,22 @@ class RunHistoryScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(workflowName)),
-      // body: Center(child: Text(l10n.noRunHistory)),
-      body: ListView.builder(
-        itemCount: fakeRuns.length,
-        itemBuilder: (context, index) {
-          final run = fakeRuns[index];
-          return ListTile(
-            leading: Icon(_statusIcon(run['status']!)),
-            title: Text(run['status']!),
-            subtitle: Text(run['createdAt']!),
-          );
-        },
-      ),
+      appBar: AppBar(title: Text(widget.workflowName)),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _runs.isEmpty
+          ? Center(child: Text(l10n.noRunHistory))
+          : ListView.builder(
+              itemCount: _runs.length,
+              itemBuilder: (context, index) {
+                final run = _runs[index];
+                return ListTile(
+                  leading: Icon(_statusIcon(run['status'])),
+                  title: Text(run['status']),
+                  subtitle: Text(run['createdAt']),
+                );
+              },
+            ),
     );
   }
 }

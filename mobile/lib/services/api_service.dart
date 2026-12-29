@@ -55,6 +55,16 @@ class ApiService {
     }
   }
 
+  Future<List<dynamic>> getRuns(String workflowId) async {
+    // TODO ICI, remplacer par GET /workflows/$workflowId/runs quand la route existera
+    await Future.delayed(const Duration(milliseconds: 500));
+    return [
+      {'id': 'r1', 'status': 'succeeded', 'createdAt': '2026-12-28T10:00:00Z'},
+      {'id': 'r2', 'status': 'failed', 'createdAt': '2026-12-28T11:30:00Z'},
+      {'id': 'r3', 'status': 'running', 'createdAt': '2026-12-28T09:15:00Z'},
+    ];
+  }
+
   /// Opens Google's sign-in page in the system browser; the server ends the
   /// flow by redirecting to this app's deep link with the token or an error.
   Future<String> loginWithGoogle() async {
