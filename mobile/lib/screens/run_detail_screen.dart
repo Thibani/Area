@@ -5,6 +5,23 @@ class RunDetailScreen extends StatelessWidget {
 
   const RunDetailScreen({super.key, required this.run});
 
+  IconData _stepIcon(String status) {
+    switch (status) {
+      case 'succeeded':
+        return Icons.check_circle;
+      case 'failed':
+        return Icons.error;
+      case 'running':
+        return Icons.hourglass_top;
+      case 'retrying':
+        return Icons.autorenew;
+      case 'suspended':
+        return Icons.pause_circle;
+      default:
+        return Icons.help_outline;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final steps = run['steps'] as List<dynamic>;
@@ -16,6 +33,7 @@ class RunDetailScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final step = steps[index];
           return ListTile(
+            leading: Icon(_stepIcon(step['status'])),
             title: Text(step['nodeId']),
             subtitle: Text(step['status']),
           );
