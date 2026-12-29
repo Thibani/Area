@@ -35,7 +35,19 @@ class RunDetailScreen extends StatelessWidget {
           return ListTile(
             leading: Icon(_stepIcon(step['status'])),
             title: Text(step['nodeId']),
-            subtitle: Text(step['status']),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${step['status']} - ${step['attempts']} attempts'),
+                if (step['error'] != null)
+                  Text(
+                    step['error'],
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),
