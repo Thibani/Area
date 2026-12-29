@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 class RunDetailScreen extends StatelessWidget {
   final Map<String, dynamic> run;
@@ -24,10 +25,11 @@ class RunDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final steps = run['steps'] as List<dynamic>;
 
     return Scaffold(
-      appBar: AppBar(title: Text(run['id'])),
+      appBar: AppBar(title: Text(l10n.runDetailTitle)),
       body: ListView.builder(
         itemCount: steps.length,
         itemBuilder: (context, index) {
@@ -38,7 +40,9 @@ class RunDetailScreen extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${step['status']} - ${step['attempts']} attempts'),
+                Text(
+                  '${l10n.stepStatus(step['status'])} - ${l10n.stepAttempts(step['attempts'])}',
+                ),
                 if (step['error'] != null)
                   Text(
                     step['error'],

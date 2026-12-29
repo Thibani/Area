@@ -86,6 +86,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get runDetailTitle => 'Run details';
+
+  @override
+  String stepStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'succeeded': 'Succeeded',
+      'failed': 'Failed',
+      'running': 'Running',
+      'retrying': 'Retrying',
+      'suspended': 'Waiting for review',
+      'other': 'Unknown',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String stepAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '1 attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String toggleWorkflowLabel(String name) {
     return 'Enable $name';
   }

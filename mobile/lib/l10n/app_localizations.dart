@@ -230,6 +230,24 @@ abstract class AppLocalizations {
   /// **'{status, select, succeeded{Succeeded} failed{Failed} running{Running} suspended{Suspended} rejected{Rejected} other{Unknown}}'**
   String runStatus(String status);
 
+  /// No description provided for @runDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run details'**
+  String get runDetailTitle;
+
+  /// No description provided for @stepStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, succeeded{Succeeded} failed{Failed} running{Running} retrying{Retrying} suspended{Waiting for review} other{Unknown}}'**
+  String stepStatus(String status);
+
+  /// No description provided for @stepAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt} other{{count} attempts}}'**
+  String stepAttempts(int count);
+
   /// No description provided for @toggleWorkflowLabel.
   ///
   /// In en, this message translates to:

@@ -34,6 +34,22 @@
         }
     },
 
+    "runDetailTitle": "Run details",
+
+    "stepStatus": "{status, select, succeeded{Succeeded} failed{Failed} running{Running} retrying{Retrying} suspended{Waiting for review} other{Unknown}}",
+    "@stepStatus": {
+        "placeholders": {
+            "status": {"type": "String"}
+        }
+    },
+
+    "stepAttempts": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+    "@stepAttempts": {
+        "placeholders": {
+            "count": {"type": "int"}
+        }
+    },
+
     "toggleWorkflowLabel": "Enable {name}",
     "@toggleWorkflowLabel": {
         "placeholders": {

@@ -28,5 +28,11 @@
 
     "runStatus": "{status, select, succeeded{Réussi} failed{Échoué} running{En cours} suspended{En pause} rejected{Rejeté} other{Inconnu}}",
 
+    "runDetailTitle": "Détail de l'exécution",
+
+    "stepStatus": "{status, select, succeeded{Réussie} failed{Échouée} running{En cours} retrying{Nouvelle tentative} suspended{En attente de validation} other{Inconnue}}",
+
+    "stepAttempts": "{count, plural, =1{1 tentative} other{{count} tentatives}}",
+
     "toggleWorkflowLabel": "Activer {name}"
 }
