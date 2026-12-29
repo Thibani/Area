@@ -26,5 +26,7 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "Aucune exécution pour le moment",
 
+    "runStatus": "{status, select, succeeded{Réussi} failed{Échoué} running{En cours} suspended{En pause} rejected{Rejeté} other{Inconnu}}",
+
     "toggleWorkflowLabel": "Activer {name}"
 }

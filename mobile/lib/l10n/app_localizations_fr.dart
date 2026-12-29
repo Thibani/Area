@@ -73,6 +73,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRunHistory => 'Aucune exécution pour le moment';
 
   @override
+  String runStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'succeeded': 'Réussi',
+      'failed': 'Échoué',
+      'running': 'En cours',
+      'suspended': 'En pause',
+      'rejected': 'Rejeté',
+      'other': 'Inconnu',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String toggleWorkflowLabel(String name) {
     return 'Activer $name';
   }

@@ -53,7 +53,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
     final day = loc.formatShortDate(date);
     final time = loc.formatTimeOfDay(TimeOfDay.fromDateTime(date));
 
-  return '$day - $time';
+    return '$day - $time';
   }
 
   @override
@@ -72,7 +72,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                 final run = _runs[index];
                 return ListTile(
                   leading: Icon(_statusIcon(run['status'])),
-                  title: Text(run['status']),
+                  title: Text(l10n.runStatus(run['status'])),
                   subtitle: Text(_formatDate(context, run['createdAt'])),
                 );
               },

@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'No run history yet'**
   String get noRunHistory;
 
+  /// No description provided for @runStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, succeeded{Succeeded} failed{Failed} running{Running} suspended{Suspended} rejected{Rejected} other{Unknown}}'**
+  String runStatus(String status);
+
   /// No description provided for @toggleWorkflowLabel.
   ///
   /// In en, this message translates to:

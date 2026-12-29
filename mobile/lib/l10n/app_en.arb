@@ -27,6 +27,13 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "No run history yet",
 
+    "runStatus": "{status, select, succeeded{Succeeded} failed{Failed} running{Running} suspended{Suspended} rejected{Rejected} other{Unknown}}",
+    "@runStatus": {
+        "placeholders": {
+            "status": {"type": "String"}
+        }
+    },
+
     "toggleWorkflowLabel": "Enable {name}",
     "@toggleWorkflowLabel": {
         "placeholders": {
