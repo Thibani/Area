@@ -47,6 +47,15 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
     }
   }
 
+  String _formatDate(BuildContext context, String isoDate) {
+    final date = DateTime.parse(isoDate).toLocal();
+    final loc = MaterialLocalizations.of(context);
+    final day = loc.formatShortDate(date);
+    final time = loc.formatTimeOfDay(TimeOfDay.fromDateTime(date));
+
+  return '$day - $time';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -64,7 +73,7 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
                 return ListTile(
                   leading: Icon(_statusIcon(run['status'])),
                   title: Text(run['status']),
-                  subtitle: Text(run['createdAt']),
+                  subtitle: Text(_formatDate(context, run['createdAt'])),
                 );
               },
             ),
