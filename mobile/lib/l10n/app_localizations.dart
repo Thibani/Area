@@ -224,6 +224,18 @@ abstract class AppLocalizations {
   /// **'No run history yet'**
   String get noRunHistory;
 
+  /// No description provided for @loadRunsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the run history'**
+  String get loadRunsError;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
   /// No description provided for @runStatus.
   ///
   /// In en, this message translates to:

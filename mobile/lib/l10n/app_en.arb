@@ -27,6 +27,9 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "No run history yet",
 
+    "loadRunsError": "Could not load the run history",
+    "retryButton": "Retry",
+
     "runStatus": "{status, select, succeeded{Succeeded} failed{Failed} running{Running} suspended{Suspended} rejected{Rejected} other{Unknown}}",
     "@runStatus": {
         "placeholders": {

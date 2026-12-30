@@ -26,6 +26,9 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "Aucune exécution pour le moment",
 
+    "loadRunsError": "Impossible de charger l'historique",
+    "retryButton": "Réessayer",
+
     "runStatus": "{status, select, succeeded{Réussi} failed{Échoué} running{En cours} suspended{En pause} rejected{Rejeté} other{Inconnu}}",
 
     "runDetailTitle": "Détail de l'exécution",

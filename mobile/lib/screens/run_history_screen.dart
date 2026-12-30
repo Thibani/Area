@@ -20,6 +20,7 @@ class RunHistoryScreen extends StatefulWidget {
 class _RunHistoryScreenState extends State<RunHistoryScreen> {
   List<dynamic> _runs = [];
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -28,11 +29,26 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
   }
 
   Future<void> _loadRuns() async {
-    final runs = await ApiService().getRuns(widget.workflowId);
+    try {
+      final runs = await ApiService().getRuns(widget.workflowId);
+      setState(() {
+        _runs = runs;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+    }
+  }
+
+  void _retry() {
     setState(() {
-      _runs = runs;
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    _loadRuns();
   }
 
   IconData _statusIcon(String status) {
@@ -57,35 +73,53 @@ class _RunHistoryScreenState extends State<RunHistoryScreen> {
     return '$day - $time';
   }
 
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.loadRunsError),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: _retry, child: Text(l10n.retryButton)),
+          ],
+        ),
+      );
+    }
+    if (_runs.isEmpty) {
+      return Center(child: Text(l10n.noRunHistory));
+    }
+    return ListView.builder(
+      itemCount: _runs.length,
+      itemBuilder: (context, index) {
+        final run = _runs[index];
+        return ListTile(
+          leading: Icon(_statusIcon(run['status'])),
+          title: Text(l10n.runStatus(run['status'])),
+          subtitle: Text(_formatDate(context, run['createdAt'])),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RunDetailScreen(run: run),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.workflowName)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _runs.isEmpty
-          ? Center(child: Text(l10n.noRunHistory))
-          : ListView.builder(
-              itemCount: _runs.length,
-              itemBuilder: (context, index) {
-                final run = _runs[index];
-                return ListTile(
-                  leading: Icon(_statusIcon(run['status'])),
-                  title: Text(l10n.runStatus(run['status'])),
-                  subtitle: Text(_formatDate(context, run['createdAt'])),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => RunDetailScreen(run: run),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+      body: _buildBody(context, l10n),
     );
   }
 }

@@ -73,6 +73,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRunHistory => 'Aucune exécution pour le moment';
 
   @override
+  String get loadRunsError => 'Impossible de charger l\'historique';
+
+  @override
+  String get retryButton => 'Réessayer';
+
+  @override
   String runStatus(String status) {
     String _temp0 = intl.Intl.selectLogic(status, {
       'succeeded': 'Réussi',
