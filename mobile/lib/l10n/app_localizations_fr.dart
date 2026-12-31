@@ -73,6 +73,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noRunHistory => 'Aucune exécution pour le moment';
 
   @override
+  String get loadWorkflowsError => 'Impossible de charger vos workflows';
+
+  @override
+  String get retryButton => 'Réessayer';
+
+  @override
   String toggleWorkflowLabel(String name) {
     return 'Activer $name';
   }

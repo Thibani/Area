@@ -27,6 +27,9 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "No run history yet",
 
+    "loadWorkflowsError": "Could not load your workflows",
+    "retryButton": "Retry",
+
     "toggleWorkflowLabel": "Enable {name}",
     "@toggleWorkflowLabel": {
         "placeholders": {

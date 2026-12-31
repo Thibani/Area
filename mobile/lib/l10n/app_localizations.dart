@@ -224,6 +224,18 @@ abstract class AppLocalizations {
   /// **'No run history yet'**
   String get noRunHistory;
 
+  /// No description provided for @loadWorkflowsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your workflows'**
+  String get loadWorkflowsError;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
   /// No description provided for @toggleWorkflowLabel.
   ///
   /// In en, this message translates to:

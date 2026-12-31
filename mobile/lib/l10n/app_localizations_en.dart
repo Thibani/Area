@@ -73,6 +73,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRunHistory => 'No run history yet';
 
   @override
+  String get loadWorkflowsError => 'Could not load your workflows';
+
+  @override
+  String get retryButton => 'Retry';
+
+  @override
   String toggleWorkflowLabel(String name) {
     return 'Enable $name';
   }

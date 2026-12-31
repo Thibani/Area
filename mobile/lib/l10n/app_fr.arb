@@ -26,5 +26,8 @@
     "unnamedWorkflow": "Workflow",
     "noRunHistory": "Aucune exécution pour le moment",
 
+    "loadWorkflowsError": "Impossible de charger vos workflows",
+    "retryButton": "Réessayer",
+
     "toggleWorkflowLabel": "Activer {name}"
 }
