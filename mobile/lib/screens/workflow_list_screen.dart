@@ -13,6 +13,7 @@ class WorkflowListScreen extends StatefulWidget {
 class _WorkflowListScreenState extends State<WorkflowListScreen> {
   List<dynamic> _workflows = [];
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
@@ -21,11 +22,26 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
   }
 
   Future<void> _loadWorkflows() async {
-    final workflows = await ApiService().getWorkflows();
+    try {
+      final workflows = await ApiService().getWorkflows();
+      setState(() {
+        _workflows = workflows;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+    }
+  }
+
+  void _retry() {
     setState(() {
-      _workflows = workflows;
-      _loading = false;
+      _loading = true;
+      _error = false;
     });
+    _loadWorkflows();
   }
 
   @override
@@ -34,6 +50,21 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
 
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_error) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.workflowsTitle)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.loadWorkflowsError),
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: _retry, child: Text(l10n.retryButton)),
+            ],
+          ),
+        ),
+      );
     }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.workflowsTitle)),
@@ -49,10 +80,8 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => RunHistoryScreen(
-                    workflowId: w['id'],
-                    workflowName: name,
-                  ),
+                  builder: (context) =>
+                      RunHistoryScreen(workflowId: w['id'], workflowName: name),
                 ),
               );
             },

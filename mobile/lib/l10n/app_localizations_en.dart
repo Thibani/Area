@@ -76,6 +76,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadRunsError => 'Could not load the run history';
 
   @override
+  String get loadWorkflowsError => 'Could not load your workflows';
+
+  @override
   String get retryButton => 'Retry';
 
   @override

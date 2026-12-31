@@ -27,6 +27,7 @@
     "noRunHistory": "Aucune exécution pour le moment",
 
     "loadRunsError": "Impossible de charger l'historique",
+    "loadWorkflowsError": "Impossible de charger vos workflows",
     "retryButton": "Réessayer",
 
     "runStatus": "{status, select, succeeded{Réussi} failed{Échoué} running{En cours} suspended{En pause} rejected{Rejeté} other{Inconnu}}",
