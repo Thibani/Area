@@ -1,14 +1,33 @@
 {
-    "@@locale": "fr", 
+    "@@locale": "fr",
+
     "loginTitle": "Connexion",
     "emailLabel": "Email",
     "passwordLabel": "Mot de passe",
     "loginButton": "Se connecter",
     "googleButton": "Continuer avec Google",
+
+    "emailInputLabel": "Email",
+    "passwordInputLabel": "Mot de passe",
+    "loginButtonLabel": "Se connecter",
+    "googleLoginLabel": "Se connecter avec Google",
+    "serverAddressInputLabel": "Adresse du serveur",
+    "saveServerAddressLabel": "Enregistrer l'adresse du serveur",
+    "homeTitle": "Accueil",
+
     "serverAddressLabel": "Adresse du serveur",
     "saveButton": "Enregistrer",
     "serverAddressTitle": "Adresse du serveur",
     "invalidCredentials": "Email ou mot de passe incorrect",
     "googleFailed": "Connexion Google échouée",
-    "emailTaken": "Cet email a déjà un compte : connectez-vous avec votre mot de passe"
+    "emailTaken": "Cet email a déjà un compte : connectez-vous avec votre mot de passe",
+
+    "workflowsTitle": "Workflows",
+    "unnamedWorkflow": "Workflow",
+    "noRunHistory": "Aucune exécution pour le moment",
+
+    "loadWorkflowsError": "Impossible de charger vos workflows",
+    "retryButton": "Réessayer",
+
+    "toggleWorkflowLabel": "Activer {name}"
 }

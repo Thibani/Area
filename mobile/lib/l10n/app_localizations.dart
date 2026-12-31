@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Log in'**
   String get loginButton;
 
   /// No description provided for @googleButton.
@@ -127,6 +127,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get googleButton;
+
+  /// No description provided for @emailInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailInputLabel;
+
+  /// No description provided for @passwordInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordInputLabel;
+
+  /// No description provided for @loginButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginButtonLabel;
+
+  /// No description provided for @googleLoginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with Google'**
+  String get googleLoginLabel;
+
+  /// No description provided for @serverAddressInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get serverAddressInputLabel;
+
+  /// No description provided for @saveServerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save server address'**
+  String get saveServerAddressLabel;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
 
   /// No description provided for @serverAddressLabel.
   ///
@@ -163,6 +205,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This email already has an account: sign in with your password'**
   String get emailTaken;
+
+  /// No description provided for @workflowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get workflowsTitle;
+
+  /// No description provided for @unnamedWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get unnamedWorkflow;
+
+  /// No description provided for @noRunHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No run history yet'**
+  String get noRunHistory;
+
+  /// No description provided for @loadWorkflowsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your workflows'**
+  String get loadWorkflowsError;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
+  /// No description provided for @toggleWorkflowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {name}'**
+  String toggleWorkflowLabel(String name);
 }
 
 class _AppLocalizationsDelegate

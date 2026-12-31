@@ -1,14 +1,39 @@
 {
     "@@locale": "en",
+
     "loginTitle": "Login",
+
     "emailLabel": "Email",
     "passwordLabel": "Password",
-    "loginButton": "Login",
+    "loginButton": "Log in",
     "googleButton": "Continue with Google",
+
+    "emailInputLabel": "Email",
+    "passwordInputLabel": "Password",
+    "loginButtonLabel": "Log in",
+    "googleLoginLabel": "Log in with Google",
+    "serverAddressInputLabel": "Server address",
+    "saveServerAddressLabel": "Save server address",
+    "homeTitle": "Home",
+
     "serverAddressLabel": "Server URL",
     "saveButton": "Save",
     "serverAddressTitle": "Server address",
     "invalidCredentials": "Invalid email or password",
     "googleFailed": "Google sign-in failed",
-    "emailTaken": "This email already has an account: sign in with your password"
+    "emailTaken": "This email already has an account: sign in with your password",
+
+    "workflowsTitle": "Workflows",
+    "unnamedWorkflow": "Workflow",
+    "noRunHistory": "No run history yet",
+
+    "loadWorkflowsError": "Could not load your workflows",
+    "retryButton": "Retry",
+
+    "toggleWorkflowLabel": "Enable {name}",
+    "@toggleWorkflowLabel": {
+        "placeholders": {
+            "name": {"type": "String"}
+        }
+    }
 }

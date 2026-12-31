@@ -30,28 +30,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.serverAddressTitle)),
+      appBar: AppBar(title: Text(l10n.serverAddressTitle)),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             Semantics(
-              label: 'Server address input',
+              label: l10n.serverAddressInputLabel,
               child: TextField(
                 controller: _controller,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)!.serverAddressLabel,
+                  labelText: l10n.serverAddressLabel,
                   hintText: 'http://192.168.1.1:8080',
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Semantics(
-              label: 'Save server address',
+              label: l10n.saveServerAddressLabel,
               child: ElevatedButton(
                 onPressed: _save,
-                child: Text(AppLocalizations.of(context)!.saveButton),
+                child: Text(l10n.saveButton),
               ),
             ),
           ],

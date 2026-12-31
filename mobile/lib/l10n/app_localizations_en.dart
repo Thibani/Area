@@ -18,10 +18,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get loginButton => 'Login';
+  String get loginButton => 'Log in';
 
   @override
   String get googleButton => 'Continue with Google';
+
+  @override
+  String get emailInputLabel => 'Email';
+
+  @override
+  String get passwordInputLabel => 'Password';
+
+  @override
+  String get loginButtonLabel => 'Log in';
+
+  @override
+  String get googleLoginLabel => 'Log in with Google';
+
+  @override
+  String get serverAddressInputLabel => 'Server address';
+
+  @override
+  String get saveServerAddressLabel => 'Save server address';
+
+  @override
+  String get homeTitle => 'Home';
 
   @override
   String get serverAddressLabel => 'Server URL';
@@ -41,4 +62,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailTaken =>
       'This email already has an account: sign in with your password';
+
+  @override
+  String get workflowsTitle => 'Workflows';
+
+  @override
+  String get unnamedWorkflow => 'Workflow';
+
+  @override
+  String get noRunHistory => 'No run history yet';
+
+  @override
+  String get loadWorkflowsError => 'Could not load your workflows';
+
+  @override
+  String get retryButton => 'Retry';
+
+  @override
+  String toggleWorkflowLabel(String name) {
+    return 'Enable $name';
+  }
 }
